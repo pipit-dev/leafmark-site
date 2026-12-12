@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subprocessors — leafmark.io</title>
+  <meta name="description" content="Third parties that process data for hosted leafmark evaluation instances. Self-hosted installs send nothing to us.">
+  <link rel="canonical" href="https://leafmark.io/subprocessors.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="currentColor"/>
+        <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="#fff"/>
+        <path d="M22 33L29 40L41 27" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <a class="btn btn-ghost" href="./">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Subprocessors</p>
+    <h1>Subprocessors.</h1>
+    <p class="lede">Third parties that process data for the instances we host, and what each one receives.</p>
+
+    <h2>Self-hosted installs</h2>
+    <p>leafmark runs in your infrastructure and sends nothing to us, so we do not process your request data and have no subprocessors for it. A model provider or email service that you configure is yours.</p>
+
+    <h2>Hosted evaluation instances</h2>
+    <p>The list below applies to evaluation instances we host during a pilot, and to our own website and email.</p>
+
+    <h2>Current list</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th scope="col">Provider</th><th scope="col">Purpose</th><th scope="col">Location</th><th scope="col">Data</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hetzner Online GmbH</th><td>Hosting the servers and customer volumes</td><td>Germany</td><td>All customer data</td></tr>
+          <tr><th scope="row">Mistral AI</th><td>Model analysis, when it is turned on</td><td>EU endpoint, EU/EFTA data centers</td><td>Redacted request summaries</td></tr>
+          <tr><th scope="row">Resend</th><td>Invitation, reset and trial email</td><td>United States</td><td>Email addresses and email contents</td></tr>
+          <tr><th scope="row">Cloudflare</th><td>DNS for leafmark.io and the trial signup CAPTCHA</td><td>Global</td><td>DNS queries; signup verification signals</td></tr>
+          <tr><th scope="row">GitHub</th><td>Source, CI and container registry</td><td>United States</td><td>Source code and build artifacts, not request data</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Your own provider</h2>
+    <p>If your instance uses a model provider you choose, that provider is not listed here. It is your subprocessor, not ours.</p>
+
+    <h2>Changes</h2>
+    <p>If we add a subprocessor that handles request data, we will update this page and tell customers by email before it starts.</p>
+    <p class="fine">Last updated: December 2026.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security — leafmark.io</title>
+  <meta name="description" content="What self-hosted leafmark stores, what can leave your network, and how hosted evaluation instances are handled.">
+  <link rel="canonical" href="https://leafmark.io/security.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="currentColor"/>
+        <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="#fff"/>
+        <path d="M22 33L29 40L41 27" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <a class="btn btn-ghost" href="./">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Security and data</p>
+    <h1>Security and data handling</h1>
+    <p class="lede">leafmark runs in your own infrastructure. This page describes what it stores there, what can leave your network, and how we handle the hosted evaluation instances we run during pilots.</p>
+
+    <h2>Where it runs</h2>
+    <p>You run leafmark on your own infrastructure. Advisor reads audit logs from your existing WAF. Inline mode handles HTTP traffic directly.</p>
+
+    <h2>What leafmark stores</h2>
+    <p>The console uses a SQLite database and local rule files. In Advisor mode, the available details depend on your audit log.</p>
+    <ul>
+      <li>Request details can include the method, path, query string, client IP, WAF verdict and headers. Stored headers may contain cookies or authorisation credentials.</li>
+      <li>Captured request bodies can include up to 4 KiB of content.</li>
+      <li>Model analyses, the audit log, user accounts and settings.</li>
+      <li>Promoted rules and tuning files.</li>
+    </ul>
+    <p>By default, inline mode records flagged requests. Advisor processes the records you supply. Restrict access to the database and backups. You can set retention limits and delete captured events in the console.</p>
+
+    <h2>What leaves your network</h2>
+    <ul>
+      <li><strong>To us: nothing.</strong> leafmark has no telemetry, and it does not contact our servers. The licence is a signed file that is verified offline.</li>
+      <li><strong>To a model provider: only if you turn analysis on.</strong> See below.</li>
+      <li><strong>Email and alerts: only if you configure them.</strong> Invitation and reset emails and webhook alerts go to the services you set up.</li>
+    </ul>
+
+    <h2>Model analysis</h2>
+    <p>Model analysis starts off. When enabled, it sends a request summary to your chosen model. leafmark removes cookie and authorisation headers and redacts recognised sensitive fields. Summaries can still contain personal or confidential information.</p>
+    <p>With a local model, the summary stays inside your network. With a hosted provider, it goes to the provider you chose, under your agreement with them. A no-LLM mode disables every model feature at startup, so it cannot be switched on from the console.</p>
+    <p>Treat model suggestions as untrusted. Review the validation results before deploying an exclusion. Advisor only exports changes. Automatic promotion is an optional inline feature.</p>
+
+    <h2>TLS and keys</h2>
+    <p>Behind your ingress or load balancer, your existing certificates keep working and leafmark never holds the private key. If leafmark terminates TLS itself, it reads a certificate and key that you supply. To stop requests from skipping the WAF, let your app accept traffic only from leafmark, or require the client certificate leafmark can present.</p>
+
+    <h2>Console access</h2>
+    <p>The console and API listen on a separate port, which you keep off the public internet. Operators sign in with local accounts, whose passwords are hashed with Argon2id, or through your identity provider with OIDC. There are operator and viewer roles, login throttling, and an audit log of every change.</p>
+
+    <h2>The container</h2>
+    <p>The image contains a single static binary. It runs as a non-root user and works with a read-only root filesystem and all Linux capabilities dropped.</p>
+
+    <h2>Releases</h2>
+    <p>Each release image is scanned for known vulnerabilities, signed, and published with a software bill of materials and build provenance. Customers can request access to the source code.</p>
+
+    <h2>Hosted evaluation instances</h2>
+    <p>During a pilot we can host a short evaluation instance so you can try the console before installing. Those instances run on a Hetzner server in Germany. Each one has its own container, SQLite database and admin address; the containers share the host’s CPU, memory and network. If leafmark is the public endpoint for a test domain, the certificate and its key are held on that server. Analysis on these instances uses Mistral’s EU-only inference endpoint. You can ask us to delete an evaluation instance and its data at any time.</p>
+    <p>The <a href="subprocessors.html">subprocessor list</a> applies to these hosted instances. A data processing agreement is available on request: <a href="mailto:hello@leafmark.io?subject=Data%20processing%20agreement">hello@leafmark.io</a>.</p>
+
+    <h2>Reporting a problem</h2>
+    <p>Email <a href="mailto:security@leafmark.io">security@leafmark.io</a>. We aim to acknowledge within two working days. Our <a href=".well-known/security.txt">security.txt</a> lists the same contact.</p>
+    <p class="fine">Last updated: December 2026.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status — leafmark.io</title>
+  <meta name="description" content="Current status and uptime target for leafmark.io.">
+  <link rel="canonical" href="https://leafmark.io/status.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="currentColor"/>
+        <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="#fff"/>
+        <path d="M22 33L29 40L41 27" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <a class="btn btn-ghost" href="./">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Status</p>
+    <h1>Status.</h1>
+    <p class="status-head"><span id="status-pill" class="status-pill checking">Checking</span><span id="status-time" class="muted"></span></p>
+    <p id="status-note" class="muted">Loading the latest report.</p>
+
+    <div class="card status-card">
+      <div id="components" class="status-components">
+        <p class="muted">Loading components…</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+<script>
+(function () {
+  const pill = document.getElementById('status-pill');
+  const time = document.getElementById('status-time');
+  const note = document.getElementById('status-note');
+  const comps = document.getElementById('components');
+
+  function label(s) {
+    return s === 'operational' ? 'Operational' : s === 'degraded' ? 'Degraded' : s === 'outage' ? 'Outage' : 'Checking';
+  }
+  function pillClass(s) {
+    return s === 'operational' ? 'ok' : s === 'degraded' ? 'warn' : s === 'outage' ? 'bad' : 'checking';
+  }
+  function row(c) {
+    const d = c.detail ? '<span class="muted">' + esc(c.detail) + '</span>' : '';
+    return '<div class="status-row"><div><strong>' + esc(c.name) + '</strong>' + d + '</div><span class="status-pill ' + pillClass(c.status) + '">' + label(c.status) + '</span></div>';
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('https://control.leafmark.io/status.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      const d = await r.json();
+      pill.textContent = label(d.status);
+      pill.className = 'status-pill ' + pillClass(d.status);
+      time.textContent = d.updated_at ? 'Updated ' + new Date(d.updated_at).toLocaleString() : '';
+      note.textContent = d.status === 'operational' ? 'Everything is working.' : d.status === 'degraded' ? 'Some parts are having trouble.' : 'Part of the service is down.';
+      comps.innerHTML = (d.components || []).map(row).join('');
+    } catch (e) {
+      pill.textContent = 'Status feed unreachable';
+      pill.className = 'status-pill bad';
+      time.textContent = '';
+      note.textContent = 'The status feed cannot be reached. The control plane may be down, or your network is blocking it. Try your site directly and email hello@leafmark.io if it is down too.';
+      comps.innerHTML = '<p class="muted">No component data.</p>';
+    }
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

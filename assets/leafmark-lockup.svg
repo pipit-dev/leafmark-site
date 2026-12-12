@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 64" role="img" aria-label="leafmark.io">
+  <!-- Horizontal lockup: app-icon mark + wordmark. -->
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#18794E"/>
+  <g transform="translate(32 32) scale(0.74) translate(-32 -32)">
+    <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="#FFFFFF"/>
+    <path d="M22 33L29 40L41 27" fill="none" stroke="#18794E" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="76" y="43" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="30" font-weight="700" letter-spacing="-0.6" fill="#0B1512">leafmark<tspan fill="#18794E" font-weight="600">.io</tspan></text>
+</svg>

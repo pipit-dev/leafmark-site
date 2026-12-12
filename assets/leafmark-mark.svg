@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="leafmark">
+  <!-- Leaf silhouette with a checkmark knocked out of it. Uses currentColor so
+       it inherits text color; the check is a true transparent cutout. -->
+  <defs>
+    <mask id="lm-cut">
+      <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="#fff"/>
+      <path d="M22 33L29 40L41 27" fill="none" stroke="#000" stroke-width="5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <path d="M32 9C13 21 13 43 32 55 51 43 51 21 32 9Z" fill="currentColor" mask="url(#lm-cut)"/>
+</svg>
