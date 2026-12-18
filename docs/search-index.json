@@ -1,0 +1,1225 @@
+[
+  {
+    "slug": "getting-started",
+    "title": "Installation and initial setup",
+    "section": "Getting started",
+    "description": "Choose a deployment mode, install leafmark and create your first operator account.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "advisor-mode",
+        "text": "Advisor mode"
+      },
+      {
+        "level": 3,
+        "id": "try-advisor-locally-in-60-seconds",
+        "text": "Try Advisor locally in 60 seconds"
+      },
+      {
+        "level": 2,
+        "id": "inline-mode",
+        "text": "Inline mode"
+      },
+      {
+        "level": 2,
+        "id": "prerequisites",
+        "text": "Prerequisites"
+      },
+      {
+        "level": 3,
+        "id": "licence-requirements",
+        "text": "Licence requirements"
+      },
+      {
+        "level": 3,
+        "id": "try-it-locally-in-60-seconds",
+        "text": "Try it locally in 60 seconds"
+      },
+      {
+        "level": 3,
+        "id": "release-versions",
+        "text": "Release versions"
+      },
+      {
+        "level": 2,
+        "id": "docker--docker-compose",
+        "text": "Docker \u0026 Docker Compose"
+      },
+      {
+        "level": 3,
+        "id": "prepare-the-data-directory",
+        "text": "Prepare the data directory"
+      },
+      {
+        "level": 3,
+        "id": "start-the-container",
+        "text": "Start the container"
+      },
+      {
+        "level": 3,
+        "id": "complete-the-installation",
+        "text": "Complete the installation"
+      },
+      {
+        "level": 2,
+        "id": "kubernetes",
+        "text": "Kubernetes"
+      },
+      {
+        "level": 2,
+        "id": "linux-virtual-machine-or-server",
+        "text": "Linux virtual machine or server"
+      },
+      {
+        "level": 2,
+        "id": "managed-hosting-platforms",
+        "text": "Managed hosting platforms"
+      },
+      {
+        "level": 2,
+        "id": "first-run-setup",
+        "text": "First-run setup"
+      },
+      {
+        "level": 3,
+        "id": "1-retrieve-the-setup-token",
+        "text": "1. Retrieve the setup token"
+      },
+      {
+        "level": 3,
+        "id": "2-create-the-first-operator-account",
+        "text": "2. Create the first operator account"
+      },
+      {
+        "level": 3,
+        "id": "3-verify-the-installation",
+        "text": "3. Verify the installation"
+      },
+      {
+        "level": 2,
+        "id": "configure-your-reverse-proxy",
+        "text": "Configure your reverse proxy"
+      },
+      {
+        "level": 3,
+        "id": "caddy",
+        "text": "Caddy"
+      },
+      {
+        "level": 3,
+        "id": "nginx",
+        "text": "nginx"
+      },
+      {
+        "level": 3,
+        "id": "other-reverse-proxies-and-load-balancers",
+        "text": "Other reverse proxies and load balancers"
+      },
+      {
+        "level": 3,
+        "id": "verify-the-configuration",
+        "text": "Verify the configuration"
+      },
+      {
+        "level": 2,
+        "id": "enable-blocking",
+        "text": "Enable blocking"
+      },
+      {
+        "level": 3,
+        "id": "review-observed-traffic",
+        "text": "Review observed traffic"
+      },
+      {
+        "level": 3,
+        "id": "enable-enforcement",
+        "text": "Enable enforcement"
+      },
+      {
+        "level": 3,
+        "id": "verify-application-behaviour",
+        "text": "Verify application behaviour"
+      },
+      {
+        "level": 2,
+        "id": "installation-support",
+        "text": "Installation support"
+      }
+    ],
+    "text": "leafmark supports two deployment modes. Choose the mode that matches your existing infrastructure and how you intend to use leafmark. Mode When to use it Requirements Advisor Investigate blocked requests and tune an existing Coraza or ModSecurity (v2/v3) installation. Access to Coraza JSON, ModSecurity v3 JSON or ModSecurity v2 serial audit logs. Inline Inspect incoming HTTP requests and block attacks before they reach your application. Network access to your application and control over how traffic is routed to it. Advisor mode Advisor reads audit logs from your existing WAF. You can investigate blocked requests, review proposed rule exclusions and export them in SecLang format. Your existing WAF continues to handle live traffic. Follow the Advisor installation and configuration guide to get started. Try Advisor locally in 60 seconds To see leafmark explain blocked requests before connecting your own WAF, run the self-contained Advisor demo stack. Save the file below in an empty directory as compose.yaml (the same file is also included in the offline archive at examples/demo-advisor/compose.yaml): services: init: image: busybox:1.36.1 command: [\u0026#34;sh\u0026#34;, \u0026#34;-c\u0026#34;, \u0026#34;chown -R 65532:65532 /data \u0026\u0026 chmod 777 /var/log/audit\u0026#34;] volumes: - advisor-data:/data - advisor-audit:/var/log/audit restart: \u0026#34;no\u0026#34; waf: image: owasp/modsecurity-crs:4.31.0-nginx-202612140612 environment: BACKEND: \u0026#34;http://app:80\u0026#34; MODSEC_AUDIT_LOG: \u0026#34;/var/log/audit/audit.log\u0026#34; MODSEC_AUDIT_LOG_FORMAT: \u0026#34;JSON\u0026#34; MODSEC_AUDIT_LOG_PARTS: \u0026#34;ABCFHZ\u0026#34; ports: - \u0026#34;127.0.0.1:8082:8080\u0026#34; volumes: - advisor-audit:/var/log/audit depends_on: app: condition: service_started init: condition: service_completed_successfully app: image: traefik/whoami:v1.10.3 expose: - \u0026#34;80\u0026#34; leafmark: image: registry.leafmark.io/leafmark:0.9.10 environment: LEAFMARK_ROLE: \u0026#34;advisor\u0026#34; LEAFMARK_ADMIN_ADDR: \u0026#34;:8081\u0026#34; LEAFMARK_ADVISOR_FORMAT: \u0026#34;modsec-json\u0026#34; LEAFMARK_ADVISOR_INPUT: \u0026#34;/var/log/audit/audit.log\u0026#34; LEAFMARK_DATA_DIR: \u0026#34;/data\u0026#34; LEAFMARK_ADMIN_USER: \u0026#34;admin\u0026#34; LEAFMARK_ADMIN_PASSWORD: \u0026#34;leafmark-demo-password\u0026#34; LEAFMARK_ADMIN_SECURE_COOKIES: \u0026#34;false\u0026#34; ports: - \u0026#34;127.0.0.1:8083:8081\u0026#34; volumes: - advisor-data:/data - advisor-audit:/var/log/audit:ro depends_on: init: condition: service_completed_successfully volumes: advisor-data: advisor-audit: This stack runs a ModSecurity v3 proxy (OWASP CRS 4.31.0) on port 8082 in front of an echo backend and leafmark in Advisor mode on port 8083, reading the proxy's JSON audit log. Start the stack: docker compose up -d Send a normal request, a CMS false positive and a SQL injection payload to the proxy. Send the false positive twice so the Review queue groups it into a finding: curl -i http://127.0.0.1:8082/hello curl -i -X POST http://127.0.0.1:8082/admin/posts \\ -d 'content=\u003cimg src=\u0026#34;/logo.png\u0026#34;\u003e' curl -i -X POST http://127.0.0.1:8082/admin/posts \\ -d 'content=\u003cimg src=\u0026#34;/logo.png\u0026#34;\u003e' curl -i --get --data-urlencode \u0026#34;q=' OR 1=1 --\u0026#34; http://127.0.0.1:8082/search Open http://127.0.0.1:8083 and sign in with admin / leafmark-demo-password (for local 127.0.0.1 evaluation only). On Traffic, select Why? on a POST /admin/posts entry to inspect rule 941160 and the matched field (ARGS:content). The ModSecurity proxy blocks the requests; leafmark only reads its audit log and does not block traffic or change the WAF's rules. Open Review queue (select Run analysis now if the list is empty) to see the two /admin/posts hits grouped as a possible false positive. Open the finding, paste the exclusion below into the rule box and select Export SecLang to copy it to your clipboard and mark the finding exported: SecRule REQUEST_FILENAME \u0026#34;@beginsWith /admin/posts\u0026#34; \u0026#34;id:90001,phase:1,pass,nolog,t:normalisePath,ctl:ruleRemoveTargetById=941160;ARGS:content\u0026#34; The demo does not configure a language model. Connect one under LLM to use Draft with model; see Language model configuration. Because this stack uses ports 8082 and 8083, it can run alongside the inline demo on 8080 and 8081. When you finish, remove the demo stack and its volumes: docker compose down -v Inline mode In inline mode, leafmark operates as a reverse proxy between your existing ingress or load balancer and your application. Request flow Reverse proxy or load balancer → leafmark → Application The remainder of this guide covers inline installation, initial configuration and verification. Language model integration is optional in both modes. Prerequisites Before going live, complete the production hardening checks. Before installing leafmark in inline mode, make sure you have the following. Deployment environment — A Linux host running Docker, a Linux virtual machine or server, or a Kubernetes cluster. Persistent storage — Storage for the database, configuration files and rule changes. Application URL — An upstream address that leafmark can reach directly. Do not use a public URL that routes requests back through leafmark. Admin console access — A private network connection, SSH tunnel or Kubernetes port forwarding. Licence requirements You can evaluate leafmark for 30 days without a signup or licence file. Pull the image or binary and start immediately; the evaluation period begins when the instance starts for the first time. For a licensed installation (or a signed evaluation file for an air-gapped environment), supply a signed leafmark.lic file or its contents. See Licence management for installation and renewal instructions. Try it locally in 60 seconds To see leafmark block an attack and explain a false positive before connecting your own application, run the self-contained inline demo stack. Save the file below in an empty directory as compose.yaml (the same file is also included in the offline archive at examples/demo/compose.yaml): services: init: image: busybox:1.36.1 command: [\u0026#34;sh\u0026#34;, \u0026#34;-c\u0026#34;, \u0026#34;chown -R 65532:"
+  },
+  {
+    "slug": "licence",
+    "title": "Licence management",
+    "section": "Getting started",
+    "description": "Install or renew a licence, check its validity and see which features are available during evaluation.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "installing-a-licence",
+        "text": "Installing a licence"
+      },
+      {
+        "level": 2,
+        "id": "renewal",
+        "text": "Renewal"
+      },
+      {
+        "level": 3,
+        "id": "licence-file",
+        "text": "Licence file"
+      },
+      {
+        "level": 3,
+        "id": "environment-variable",
+        "text": "Environment variable"
+      },
+      {
+        "level": 3,
+        "id": "kubernetes",
+        "text": "Kubernetes"
+      },
+      {
+        "level": 2,
+        "id": "licence-states",
+        "text": "Licence states"
+      },
+      {
+        "level": 2,
+        "id": "feature-access",
+        "text": "Feature access"
+      },
+      {
+        "level": 2,
+        "id": "evaluation",
+        "text": "Evaluation"
+      },
+      {
+        "level": 2,
+        "id": "request-a-signed-evaluation-licence-or-guided-pilot",
+        "text": "Request a signed evaluation licence or guided pilot"
+      },
+      {
+        "level": 2,
+        "id": "verification-keys",
+        "text": "Verification keys"
+      },
+      {
+        "level": 2,
+        "id": "issue-a-licence-in-the-control-portal",
+        "text": "Issue a licence in the control portal"
+      },
+      {
+        "level": 3,
+        "id": "create-the-licence-record",
+        "text": "Create the licence record"
+      },
+      {
+        "level": 3,
+        "id": "sign-in-the-portal",
+        "text": "Sign in the portal"
+      },
+      {
+        "level": 3,
+        "id": "sign-offline",
+        "text": "Sign offline"
+      },
+      {
+        "level": 3,
+        "id": "delivery-and-revocation",
+        "text": "Delivery and revocation"
+      }
+    ],
+    "text": "A leafmark licence specifies the edition, application count, available features and expiry date. The instance verifies the licence’s Ed25519 signature locally. It needs no internet connection or external activation service. You can evaluate leafmark for 30 days without a licence file. Licence expiry does not interrupt inline traffic inspection. leafmark continues to inspect traffic in the configured mode, even when the admin console becomes read-only. Installing a licence A licence file contains a single line of digitally signed text. Choose one of the following methods. If you configure several, the first applicable method in the table takes precedence. Method Configuration Command-line option Start leafmark with -licence /path/to/leafmark.lic. File path in an environment variable Set LEAFMARK_LICENCE_FILE to the path of the licence file. Licence text in an environment variable Set LEAFMARK_LICENCE to the signed text on one line. Default file location Place leafmark.lic in the directory specified by -data-dir. For a file-based installation, make sure the account running leafmark can read the file. In a container, use the path as it appears inside the container. After installation, check the licence status and expiry date in the console or with GET /api/licence. Renewal Use the same method you used to install the licence. After renewal, confirm that the console or GET /api/licence shows the new expiry date. Licence file Replace the file at its existing path and preserve its read permissions. leafmark checks the file every 60 seconds. You do not need to restart the service if the running instance can see the replacement file. Environment variable Replace the value of LEAFMARK_LICENCE with the new signed text. Restart the service or recreate the container so it receives the updated environment. Kubernetes The Helm chart reads the licence from a Kubernetes Secret into the pod’s environment. Update the leafmark.lic entry in the Secret, then restart the pod. Schedule the restart during a maintenance window. In inline mode, requests routed through the pod fail while it is unavailable. See Availability and recovery. Licence states The state field in GET /api/licence indicates whether the instance is licensed, in evaluation or operating with a read-only console. State When it applies Console access valid More than 30 days remain before expiry. Read and write expiring 30 days or fewer remain before expiry. Read and write, with a warning grace The licence has expired and its grace period is still in effect. Read and write, with a warning expired The licence and any grace period have ended. Read-only evaluation No usable licence is installed and the initial 30-day evaluation is active. Read and write evaluation_ended The evaluation has ended and no usable licence is installed. Read-only In read-only mode, requests to change configuration return HTTP 403. You can still sign in, sign out and complete initial setup. If leafmark cannot read or verify a licence, or the licence is not yet valid, the console reports the reason. The original evaluation dates still apply. Installing an invalid licence does not start a new evaluation. Feature access Check the features field in GET /api/licence to see which features the instance reports as available. leafmark ignores unknown feature names. Feature Licence identifier Language model analysis llm Automatic rule promotion autopromote Advisor mode advisor Single sign-on sso Compliance reports compliance The evaluation, Starter, Team and Organisation all include monthly compliance reports. Starter, Team and Organisation also have access with older licence files that omit compliance. Access continues through the grace period and ends when the console becomes read-only. All editions include tuning packs. The current release reports sso in the licence API but does not check it when you enable single sign-on. Evaluation A new instance without a licence gives you access to all features for 30 days — no signup or licence file is required. Pull the container image or run the binary directly; the database records when the instance first started. Install a valid licence before the evaluation ends to keep the console writable. Request a signed evaluation licence or guided pilot If your procurement process requires a signed evaluation licence file, or if you want a 60-day guided pilot with setup assistance, complete the licence request form. We’ll email the signed licence and tailored instructions for your environment. Verification keys Releases from v0.6.0 include the k1 public key. If an older build supports runtime verification keys, configure these environment variables and restart the service. Environment variable Value LEAFMARK_LICENCE_PUBLIC_KEY Base64-encoded public key supplied with the licence LEAFMARK_LICENCE_PUBLIC_KEY_ID Identifier of the corresponding public key Issue a licence in the control portal This procedure is for licence administrators. To install a licence you received by email, see Installing a licence. Create the licence record Open the licence register. Enter the customer and company details, email address and site domain. Select the edition and set Applications to the total covered by the licence. Count each distinct host name once, whether leafmark protects it inline or reads its logs in Advisor mode. For example, www.example.com and api.example.com count as two applications. Review the features, start date, expiry date and grace period. Add the order reference and any internal notes. Starter includes one production application. Team includes three production applications plus any additional applications purchased. Organisation covers up to 15. The portal and the offline signing tool automatically include compliance for all annual editions. Leave Compliance reports selected for evaluation licences and guided pilots. Sign in the portal If the control service has a signing key, select Save and sign. The service reads the private key from LEAFMARK_CON"
+  },
+  {
+    "slug": "install-compose",
+    "title": "Docker Compose",
+    "section": "Installation and upgrades",
+    "description": "Deploy leafmark on a single Docker host with persistent storage and optional TLS termination using Caddy.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "configure-the-service",
+        "text": "Configure the service"
+      },
+      {
+        "level": 2,
+        "id": "start-the-service",
+        "text": "Start the service"
+      },
+      {
+        "level": 2,
+        "id": "terminate-tls-with-caddy",
+        "text": "Terminate TLS with Caddy"
+      },
+      {
+        "level": 2,
+        "id": "change-settings",
+        "text": "Change settings"
+      }
+    ],
+    "text": "Use Docker Compose to run leafmark in inline mode on a single Docker host. The service stores the database and rule files in the leafmark-data volume. For a new installation, use the files in deploy/selfhosted/compose/ from the offline archive. For an existing installation, follow Upgrades and rollback. Configure the service From the root of the extracted offline archive, create the environment file. The file can contain licence text and credentials. Restrict access to the account that runs Compose. cd deploy/selfhosted/compose cp .env.example .env chmod 600 .env Edit .env before starting leafmark. Set LEAFMARK_UPSTREAM to an address the container can reach. The example http://app:8080 assumes a service named app on the same Docker network. The supplied Compose file does not create that service. Inside the container, 127.0.0.1 refers to leafmark. Variable What to set LEAFMARK_VERSION Image tag, for example 0.9.10 for release v0.9.10. LEAFMARK_IMAGE Optional full image reference pinned by digest. This overrides LEAFMARK_VERSION. LEAFMARK_UPSTREAM URL of the application that receives requests from leafmark. LEAFMARK_MODE Use observe while reviewing traffic. Set block to enforce the rules. LEAFMARK_DATA_BIND Host address and port for application traffic. The default is 127.0.0.1:8080. LEAFMARK_LICENCE Signed licence text on one line. Leave empty for the 30-day evaluation. LEAFMARK_SITE_DOMAIN Public host name if you use the optional Caddy service. LEAFMARK_ADMIN_SECURE_COOKIES Use false for local HTTP access and true for an HTTPS console. Start the service Run the following commands from the directory containing compose.yaml. The first command checks the configuration. Resolve any errors before starting the service. docker compose --env-file .env config --quiet docker compose --env-file .env up -d docker compose ps docker compose logs leafmark | grep 'first-run setup required' Check that docker compose ps shows the service running. By default, leafmark accepts application traffic on 127.0.0.1:8080 and serves the admin console on 127.0.0.1:8081. Use the setup token from the logs to create the first operator account and verify the installation. Then configure your existing reverse proxy or use Caddy as described below. Terminate TLS with Caddy To use the supplied Caddy service, point your application’s DNS record at the Docker host. Set LEAFMARK_SITE_DOMAIN in .env and make sure ports 80 and 443 are available. Run Compose with both files. docker compose -f compose.yaml -f compose.caddy.yaml --env-file .env up -d Caddy forwards requests to leafmark:8080. The overlay sets LEAFMARK_TRUSTED_PROXIES to the Compose subnet (172.28.0.0/16). Use both files for subsequent configuration changes and upgrades. Change settings Edit .env and repeat the up -d command you used to start the service. Compose recreates containers whose configuration has changed. Only variables mapped in the Compose file reach the container. For example, the supplied file passes LEAFMARK_LLM_MODEL, but the binary reads LEAFMARK_MODEL. Select the model in the console or map LEAFMARK_MODEL explicitly in a Compose override. See the configuration reference for additional settings and Backup and restore for instructions on backing up the data volume."
+  },
+  {
+    "slug": "install-kubernetes",
+    "title": "Kubernetes",
+    "section": "Installation and upgrades",
+    "description": "Install leafmark using Helm, configure persistent storage and route application traffic through the WAF.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "prepare-the-namespace-and-licence",
+        "text": "Prepare the namespace and licence"
+      },
+      {
+        "level": 2,
+        "id": "install-the-chart",
+        "text": "Install the chart"
+      },
+      {
+        "level": 2,
+        "id": "first-run-setup",
+        "text": "First-run setup"
+      },
+      {
+        "level": 2,
+        "id": "route-application-traffic",
+        "text": "Route application traffic"
+      },
+      {
+        "level": 2,
+        "id": "persistence-and-restarts",
+        "text": "Persistence and restarts"
+      },
+      {
+        "level": 2,
+        "id": "high-availability-stateless-inline-workers",
+        "text": "High availability (stateless inline workers)"
+      }
+    ],
+    "text": "The Helm chart deploys one leafmark pod in a StatefulSet. This guide covers inline mode and uses leafmark for both the Helm release and the namespace. Before you begin, make sure you have the following. Kubernetes 1.25 or later, Helm 3 and kubectl configured for your cluster A StorageClass or an existing persistent volume claim The DNS name and port of the Kubernetes Service for your application Prepare the namespace and licence Create the namespace if it does not already exist. kubectl create namespace leafmark For a 30-day evaluation without a licence, skip the next command and omit --set licence.existingSecret=leafmark-licence when you install the chart. For a licensed installation, run this command from the directory containing leafmark.lic. It creates a Secret in the same namespace as the pod. kubectl -n leafmark create secret generic leafmark-licence \\ --from-file=leafmark.lic=./leafmark.lic Install the chart Replace http://app.default.svc:8080 with your application’s Service URL. The example uses local port forwarding for the console. If you access the console over HTTPS, omit --set admin.secureCookies=false to retain the default value of true. helm install leafmark oci://registry.leafmark.io/charts/leafmark \\ --namespace leafmark --version 0.9.10 \\ --set image.repository=registry.leafmark.io/leafmark \\ --set upstream=http://app.default.svc:8080 \\ --set licence.existingSecret=leafmark-licence \\ --set admin.secureCookies=false \\ --wait To install from a downloaded chart archive instead of the OCI registry, download leafmark-0.9.10.tgz from the releases page or follow Offline installation. First-run setup Retrieve the setup token. If you configured admin.setupToken.existingSecret, use the setup-token value from that Secret. Otherwise, read the generated token from the pod log. kubectl -n leafmark logs statefulset/leafmark | grep 'first-run setup required' Forward the admin port to your workstation. Leave the command running while you use the console. kubectl -n leafmark port-forward svc/leafmark-admin 8081:8081 Open http://127.0.0.1:8081/setup and create the first operator account. In a second terminal, forward the application traffic port. kubectl -n leafmark port-forward svc/leafmark-data 8080:8080 In another terminal, verify the application response through the forwarded port. A new installation starts in Observe mode. Route application traffic Configure your Ingress to forward requests to leafmark-data on port 8080. To create an Ingress through the chart, set ingress.enabled=true and configure ingress.hosts. Keep leafmark-admin private. Set trustedProxies to the addresses of the proxies that connect to the pod. Verify the client IP address recorded by leafmark. Check that the application responds through its public URL. Review traffic before enabling blocking. Persistence and restarts Keep persistence.enabled=true to retain the database and rules across pod replacements. To use an existing claim, set persistence.existingClaim to its name. With persistence disabled, the pod uses emptyDir and loses the instance data when Kubernetes deletes the pod. Keep the StatefulSet at one replica. Only one instance can write to the SQLite database. In single-node inline mode (workers.enabled=false), the chart disables the StatefulSet PodDisruptionBudget by default so a node drain can evict the pod, and requests fail while the pod restarts. High availability (stateless inline workers) To eliminate single-pod downtime during upgrades, node drains or console restarts—while still keeping SQLite with zero external database—enable stateless worker replicas: helm install leafmark oci://registry.leafmark.io/charts/leafmark \\ --namespace leafmark --version 0.9.10 \\ --set image.repository=registry.leafmark.io/leafmark \\ --set upstream=http://app.default.svc:8080 \\ --set workers.enabled=true \\ --set workers.replicas=2 \\ --wait When workers.enabled=true: The StatefulSet runs in -role=console with the SQLite PVC and serves the admin UI (leafmark-admin:8081) plus worker sync/ingest endpoints. A stateless Deployment (\u003crelease\u003e-worker) runs workers.replicas pods in -role=worker with pod anti-affinity and a PodDisruptionBudget (minAvailable: 1). The leafmark-data Service routes :8080 traffic exclusively to the stateless worker pods. Workers pull versioned rules and observe/block mode from the console every 5 seconds, keep a local last-known-good cache, and ship captures back asynchronously. Restarting the console has zero impact on live traffic. Check connected replicas and their rule sync status at GET /api/workers on the console. See Availability and recovery."
+  },
+  {
+    "slug": "install-vm",
+    "title": "Linux virtual machine or server",
+    "section": "Installation and upgrades",
+    "description": "Install the Linux binary, configure the upstream application and run leafmark as a systemd service.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "prepare-the-files",
+        "text": "Prepare the files"
+      },
+      {
+        "level": 2,
+        "id": "install-the-service",
+        "text": "Install the service"
+      },
+      {
+        "level": 2,
+        "id": "configure-the-upstream",
+        "text": "Configure the upstream"
+      },
+      {
+        "level": 2,
+        "id": "start-and-verify-the-service",
+        "text": "Start and verify the service"
+      }
+    ],
+    "text": "Install leafmark as a systemd service on a Linux host. This example assumes that the application listens on 127.0.0.1:3000 and a reverse proxy on the same host terminates TLS. For an existing installation, follow the Linux upgrade procedure. Prepare the files Verify the release and select the binary for your host. Use leafmark-linux-amd64 for AMD64 or leafmark-linux-arm64 for ARM64. Copy the binary into a working directory alongside leafmark.service and leafmark.env.example from deploy/selfhosted/systemd/ in the offline archive. Install the service Run the commands below from your working directory. They create a dedicated service account and install the binary, environment file and systemd unit. On ARM64, substitute leafmark-linux-arm64 in the second command. sudo useradd --system --user-group --home-dir /var/lib/leafmark \\ --shell /usr/sbin/nologin leafmark sudo install -m 0755 leafmark-linux-amd64 /usr/local/bin/leafmark sudo install -d -o leafmark -g leafmark -m 0750 /var/lib/leafmark sudo install -d -m 0750 /etc/leafmark sudo install -m 0600 leafmark.env.example /etc/leafmark/leafmark.env sudo install -m 0644 leafmark.service /etc/systemd/system/leafmark.service If you have a licence, copy it into the data directory before starting the service. Skip this step for an evaluation without a licence file. sudo install -m 0640 -o root -g leafmark leafmark.lic /var/lib/leafmark/leafmark.lic Configure the upstream Edit /etc/leafmark/leafmark.env. Set LEAFMARK_UPSTREAM to your application’s address. Check that it differs from LEAFMARK_LISTEN so that leafmark does not forward requests to itself. LEAFMARK_UPSTREAM=http://127.0.0.1:3000 LEAFMARK_LISTEN=127.0.0.1:8080 LEAFMARK_ADMIN_ADDR=127.0.0.1:8081 LEAFMARK_MODE=observe LEAFMARK_ADMIN_SECURE_COOKIES=false This configuration keeps both listeners on the local host. Use the reverse proxy to accept HTTPS requests on port 443 and forward them to leafmark on port 8080. The supplied systemd unit drops all Linux capabilities. Use LEAFMARK_ADMIN_SECURE_COOKIES=false only for local HTTP access or an SSH tunnel. Set it to true if you access the console over HTTPS. Start and verify the service Reload the systemd configuration, start leafmark and enable it at boot. sudo systemctl daemon-reload sudo systemctl enable --now leafmark sudo systemctl status leafmark Check that the service is active (running). If leafmark generated a setup token, retrieve it from the journal. sudo journalctl -u leafmark -b | grep 'first-run setup required' Complete first-run setup, then configure your reverse proxy."
+  },
+  {
+    "slug": "install-offline",
+    "title": "Offline installation",
+    "section": "Installation and upgrades",
+    "description": "Install leafmark using the offline archive in environments without access to a container registry.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "prepare-the-archive",
+        "text": "Prepare the archive"
+      },
+      {
+        "level": 2,
+        "id": "docker-compose",
+        "text": "Docker Compose"
+      },
+      {
+        "level": 2,
+        "id": "kubernetes",
+        "text": "Kubernetes"
+      },
+      {
+        "level": 2,
+        "id": "linux-vm",
+        "text": "Linux VM"
+      }
+    ],
+    "text": "Use the offline archive to install leafmark without access to the public container registry. It includes the Linux binaries, container images, Helm chart, deployment files and the local demo stacks under examples/. The archive also contains copies of this guide (INSTALL-OFFLINE.md) and the verification procedure (VERIFY.md). Prepare the archive On a connected host, verify the archive before transferring it to the destination. On the destination host, extract the archive into an empty directory. Run the following commands from the directory containing the archive. mkdir offline-v0.9.10 tar -xzf leafmark-v0.9.10-offline.tar.gz -C offline-v0.9.10 cd offline-v0.9.10 sha256sum -c SHA256SUMS Check that every file passes verification before continuing. Choose one installation method below. The examples use release v0.9.10 on AMD64. For ARM64, use the corresponding arm64 image or binary. Docker Compose Load the image for the Docker host’s architecture. docker load -i images/leafmark-v0.9.10-amd64.tar If Docker prints an image ID without a tag, set IMAGE_ID to that ID, including its sha256: prefix. Assign the tag expected by Compose. docker tag \u0026#34;$IMAGE_ID\u0026#34; registry.leafmark.io/leafmark:0.9.10 Follow the Docker Compose guide from the extracted directory. Set LEAFMARK_VERSION=0.9.10 and leave LEAFMARK_IMAGE unset to use the local tag. If you use the Caddy overlay, transfer and load caddy:2 separately. The archive does not include it. Kubernetes On a host with access to your internal registry, load and tag the image as described under Docker Compose. Set REGISTRY to the registry host name and optional project path, without a URL scheme. docker tag registry.leafmark.io/leafmark:0.9.10 \u0026#34;$REGISTRY/leafmark:0.9.10\u0026#34; docker push \u0026#34;$REGISTRY/leafmark:0.9.10\u0026#34; The example publishes a single architecture. If the pod can run on both AMD64 and ARM64 nodes, publish a multi-architecture image or restrict scheduling to nodes that match the image. Install the chart from the extracted directory. Replace the upstream URL with your application’s Service URL. The example uses local port forwarding and starts a 30-day evaluation. For a licensed installation, create the namespace and licence Secret first and add --set licence.existingSecret=leafmark-licence to the command. helm install leafmark ./chart/leafmark-0.9.10.tgz \\ --namespace leafmark --create-namespace \\ --set upstream=http://app.default.svc:8080 \\ --set image.repository=\u0026#34;$REGISTRY/leafmark\u0026#34; \\ --set-string image.tag=0.9.10 \\ --set admin.secureCookies=false \\ --wait Continue with Kubernetes first-run setup. Linux VM Select bin/leafmark-linux-amd64 or bin/leafmark-linux-arm64 for your host. Use the service files in deploy/selfhosted/systemd/ and follow the Linux installation guide."
+  },
+  {
+    "slug": "upgrade",
+    "title": "Upgrades and rollback",
+    "section": "Installation and upgrades",
+    "description": "Upgrade an existing installation, verify that it works correctly and restore the previous version if necessary.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "before-you-upgrade",
+        "text": "Before you upgrade"
+      },
+      {
+        "level": 2,
+        "id": "kubernetes",
+        "text": "Kubernetes"
+      },
+      {
+        "level": 2,
+        "id": "docker-compose",
+        "text": "Docker Compose"
+      },
+      {
+        "level": 2,
+        "id": "linux-vm",
+        "text": "Linux VM"
+      },
+      {
+        "level": 2,
+        "id": "verify-the-upgrade",
+        "text": "Verify the upgrade"
+      },
+      {
+        "level": 2,
+        "id": "roll-back",
+        "text": "Roll back"
+      }
+    ],
+    "text": "Schedule a maintenance window before you upgrade. In inline mode, requests routed through leafmark fail during the restart. In Advisor mode, log processing pauses while your existing WAF continues to handle requests. Before you upgrade Check the security maintenance policy when choosing a target version. Read the release notes for changes to configuration settings and storage requirements. Record the current version, active mode and deployment settings. Keep a copy of the current configuration and access to the previous image or binary. Back up the database and rule files. Confirm that you can restore the backup before proceeding. Verify the new release, then follow the procedure for your deployment method. The examples use release v0.9.10. Substitute your target version throughout. The image and Helm chart use 0.9.10 without the leading v. Kubernetes The example assumes the release and namespace are both named leafmark. Review your saved Helm values before reusing them. Confirm that the pod uses persistent storage. Replacing a pod that uses emptyDir deletes its local data. If you set image.digest, update it to the verified digest for the new release. The digest takes precedence over image.tag, including when you reuse saved values. The command below assumes no digest is set. helm upgrade leafmark oci://registry.leafmark.io/charts/leafmark \\ --namespace leafmark --version 0.9.10 --reuse-values \\ --set image.repository=registry.leafmark.io/leafmark \\ --set-string image.tag=0.9.10 --wait kubectl -n leafmark rollout status statefulset/leafmark Wait for the replacement pod to mount the existing volume and become ready. Then verify the upgrade. Docker Compose Open the original Compose project directory and edit the existing .env file. Set LEAFMARK_VERSION=0.9.10. If you use LEAFMARK_IMAGE, update its digest instead. It takes precedence over the version tag. For the Caddy overlay, include -f compose.yaml -f compose.caddy.yaml after docker compose in each command. If you loaded the target image from an offline archive, skip the pull command. docker compose --env-file .env pull leafmark docker compose --env-file .env up -d docker compose ps Check that leafmark is running, then verify the upgrade. Linux VM Run these commands from the directory containing the verified binary. On ARM64, replace leafmark-linux-amd64 with leafmark-linux-arm64. sudo systemctl stop leafmark sudo install -m 0755 leafmark-linux-amd64 /usr/local/bin/leafmark sudo systemctl start leafmark sudo systemctl status leafmark Check that systemd reports active (running) before continuing. Verify the upgrade Confirm that the running version matches the release you installed. Check that the private admin endpoint GET /readyz returns HTTP 200. Compare the active mode with the mode you recorded before the upgrade. A mode saved in the console takes precedence over the startup setting. In inline mode, request a known page through leafmark and check the response. In Advisor mode, confirm that a recent transaction from the source audit log appears in Traffic. Roll back An older binary cannot open a database with an unsupported schema. Before a schema migration, leafmark copies the database to leafmark.db.bak-\u003cversion\u003e and retains the two most recent copies. These copies do not include the rule files. Restoring a backup discards changes made after that backup. Keep a separate copy of the current data before restoring an earlier version. Stop the instance before replacing any files. If the schema changed, restore the database and matching rule files from the pre-upgrade backup. Restore the previous deployment configuration and image or binary. For Kubernetes, restore the matching chart version and values as well. Restart leafmark and repeat the verification steps using the previous version as the expected result."
+  },
+  {
+    "slug": "advisor",
+    "title": "Advisor mode",
+    "section": "Operations and maintenance",
+    "description": "Investigate blocked requests using Coraza or ModSecurity (v2/v3) audit logs, validate proposed exclusions and export them in SecLang format.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "quick-start",
+        "text": "Quick start"
+      },
+      {
+        "level": 2,
+        "id": "investigate-a-blocked-request",
+        "text": "Investigate a blocked request"
+      },
+      {
+        "level": 2,
+        "id": "audit-log-settings",
+        "text": "Audit log settings"
+      },
+      {
+        "level": 3,
+        "id": "coraza-json",
+        "text": "Coraza (JSON)"
+      },
+      {
+        "level": 3,
+        "id": "modsecurity-v3-and-nginx-json",
+        "text": "ModSecurity v3 and NGINX (JSON)"
+      },
+      {
+        "level": 3,
+        "id": "kubernetes-ingress-nginx-modsecurity-v3",
+        "text": "Kubernetes ingress-nginx (ModSecurity v3)"
+      },
+      {
+        "level": 3,
+        "id": "modsecurity-v2-and-apache-serial",
+        "text": "ModSecurity v2 and Apache (serial)"
+      },
+      {
+        "level": 2,
+        "id": "file-input",
+        "text": "File input"
+      },
+      {
+        "level": 2,
+        "id": "http-input",
+        "text": "HTTP input"
+      },
+      {
+        "level": 2,
+        "id": "validation-and-export",
+        "text": "Validation and export"
+      },
+      {
+        "level": 2,
+        "id": "rule-set-compatibility",
+        "text": "Rule set compatibility"
+      },
+      {
+        "level": 2,
+        "id": "limits",
+        "text": "Limits"
+      }
+    ],
+    "text": "Use Advisor to find out why your existing web application firewall (WAF) blocked a request. Advisor reads audit records and stores them locally. It does not handle live traffic or change the rules on your WAF. You review proposed exclusions and export them as a SecLang file. Choose file input if leafmark can read the audit log directly. Use HTTP input if another host forwards records. Supported formats: Format flag (-advisor-format) Source WAF Log format coraza-json (default) Coraza (Caddy, Envoy, Traefik, standalone) Newline-delimited JSON (SecAuditLogFormat JSON) modsec-json ModSecurity v3 / NGINX / ingress-nginx Newline-delimited JSON (SecAuditLogFormat JSON) modsec-serial (alias modsec-v2) ModSecurity v2 (Apache, NGINX) and v3 Native Multi-line serial audit log (--\u003cid\u003e-A-- … --\u003cid\u003e-Z--) Quick start The example below reads a Coraza audit log with one JSON transaction per line. Give the service account read access to the log and write access to the data directory. Replace both paths with the locations on your host. Use this example for local HTTP access. For an HTTPS console, omit -admin-secure-cookies=false and configure the console certificate and key. leafmark -role=advisor \\ -data-dir=/var/lib/leafmark \\ -advisor-input=/var/log/coraza/audit.log \\ -advisor-format=coraza-json \\ -admin=127.0.0.1:8081 -admin-secure-cookies=false Open http://127.0.0.1:8081/setup and create the first operator account. Then open Traffic and compare a recent transaction with the source log. A successful readiness check confirms that the store is open. It does not confirm that Advisor is receiving records. Advisor requires -data-dir or -db. It runs without a data listener, upstream probe or rate limiter. Automatic rule promotion is unavailable. To try Advisor without a WAF of your own, the local Advisor demo runs ModSecurity and leafmark together with Docker Compose. Investigate a blocked request Suppose an editor receives HTTP 403 when saving a product description. Ask when the error occurred and which page the editor was using. In Traffic, find the request by time and path. Open Why? and check the rule ID, the field that matched and any recorded value. Confirm with the application owner what the field should accept. For example, a description may legitimately contain formatted text. If the request was legitimate, review which rule, field and path the proposed exclusion affects. Check the validation results before exporting it. You can investigate a request without model analysis. Audit log settings Coraza (JSON) The following Coraza configuration writes JSON records for HTTP 4xx and 5xx responses except HTTP 404. Adjust the path and logging policy for your deployment. SecAuditEngine RelevantOnly SecAuditLogRelevantStatus \u0026#34;^(5[0-9][0-9]|40[0-35-9]|4[1-9][0-9])$\u0026#34; SecAuditLogParts ABIJDEFHZ SecAuditLogType Serial SecAuditLogFormat JSON SecAuditLog /var/log/coraza/audit.log ModSecurity v3 and NGINX (JSON) In libmodsecurity v3, include part C in SecAuditLogParts so JSON audit records include request.body (part I is not emitted in libmodsecurity v3 JSON logs). Having the request body lets Advisor replay POST/JSON false positives when validating proposed exclusions. SecAuditEngine RelevantOnly SecAuditLogRelevantStatus \u0026#34;^(?:5|4(?!04))\u0026#34; SecAuditLogParts ABCFHZ SecAuditLogType Serial SecAuditLogFormat JSON SecAuditLog /var/log/modsec/audit.log Start Advisor with -advisor-format=modsec-json: leafmark -role=advisor \\ -data-dir=/var/lib/leafmark \\ -advisor-input=/var/log/modsec/audit.log \\ -advisor-format=modsec-json \\ -admin=127.0.0.1:8081 -admin-secure-cookies=false Kubernetes ingress-nginx (ModSecurity v3) Add these keys to your ingress-nginx-controller ConfigMap to emit JSON audit logs suitable for Advisor (format=modsec-json): apiVersion: v1 kind: ConfigMap metadata: name: ingress-nginx-controller namespace: ingress-nginx data: enable-modsecurity: \u0026#34;true\u0026#34; enable-owasp-modsecurity-crs: \u0026#34;true\u0026#34; modsecurity-snippet: | SecAuditEngine RelevantOnly SecAuditLogRelevantStatus \u0026#34;^(?:5|4(?!04))\u0026#34; SecAuditLogParts ABCFHZ SecAuditLogType Serial SecAuditLogFormat JSON SecAuditLog /var/log/modsec/audit.log Forward /var/log/modsec/audit.log to POST /api/ingest?format=modsec-json using Fluent Bit (see HTTP input) or mount the shared volume into an Advisor sidecar. ModSecurity v2 and Apache (serial) ModSecurity v2 writes multi-line serial audit records delimited by --\u003cid\u003e-A-- … --\u003cid\u003e-Z--. Include part C so form and JSON request bodies are available for replay validation: SecAuditEngine RelevantOnly SecAuditLogRelevantStatus \u0026#34;^(?:5|4(?!04))\u0026#34; SecAuditLogParts ABCFHZ SecAuditLogType Serial SecAuditLogFormat Native SecAuditLog /var/log/apache2/modsec_audit.log Start Advisor with -advisor-format=modsec-serial: leafmark -role=advisor \\ -data-dir=/var/lib/leafmark \\ -advisor-input=/var/log/apache2/modsec_audit.log \\ -advisor-format=modsec-serial \\ -admin=127.0.0.1:8081 -admin-secure-cookies=false When tailing a live serial audit log, Advisor waits for each transaction's closing -Z-- marker before advancing its saved offset so partial writes are never lost. You can also push serial logs over HTTP with POST /api/ingest?format=modsec-serial. File input Advisor checks the log every second and saves its position every five seconds and at shutdown. After a restart, it resumes at the saved position. If the file is truncated or replaced with a new inode, Advisor starts at the beginning. Each line can contain up to 1 MiB. HTTP input Set LEAFMARK_INGEST_TOKEN on the instance and the sending host. The /api/ingest endpoint is available only in Advisor mode with a non-empty token. Each request can contain up to 8 MiB of newline-delimited JSON. Replace the example URL with your private admin endpoint. curl --fail -X POST \\ -H \u0026#34;Authorization: Bearer $LEAFMARK_INGEST_TOKEN\u0026#34; \\ --data-binary @audit.log \\ 'https://admin.example.com/api/ingest?format=coraza-json' Check accepted, rejected and errors in t"
+  },
+  {
+    "slug": "review-queue",
+    "title": "Background analysis \u0026 Review queue",
+    "section": "Operations and maintenance",
+    "description": "Group recurring false positives, flag traffic spikes, review idle exclusions and schedule weekly digests without a full-time WAF engineer.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "what-appears-in-the-review-queue",
+        "text": "What appears in the Review queue"
+      },
+      {
+        "level": 2,
+        "id": "historical-context-transparency",
+        "text": "Historical context transparency"
+      },
+      {
+        "level": 2,
+        "id": "find-a-request-group",
+        "text": "Find a request group"
+      },
+      {
+        "level": 2,
+        "id": "recording-operator-decisions",
+        "text": "Recording operator decisions"
+      },
+      {
+        "level": 2,
+        "id": "optional-model-investigation-and-replay",
+        "text": "Optional model investigation and replay"
+      },
+      {
+        "level": 2,
+        "id": "preview-impact",
+        "text": "Preview impact"
+      },
+      {
+        "level": 3,
+        "id": "test-a-rule-without-a-finding",
+        "text": "Test a rule without a finding"
+      },
+      {
+        "level": 3,
+        "id": "test-a-proposed-rule-in-the-queue",
+        "text": "Test a proposed rule in the queue"
+      },
+      {
+        "level": 3,
+        "id": "reading-the-results",
+        "text": "Reading the results"
+      },
+      {
+        "level": 2,
+        "id": "scheduled-digests-and-alerts",
+        "text": "Scheduled digests and alerts"
+      },
+      {
+        "level": 2,
+        "id": "configuration-and-retention",
+        "text": "Configuration and retention"
+      }
+    ],
+    "text": "Most engineering teams do not have a full-time WAF engineer watching firewall logs every day. leafmark runs deterministic background analysis on your own infrastructure and groups related WAF matches into a Review queue, so your team can handle a short list of prioritized findings instead of sifting through thousands of raw events. Background analysis runs out of band (every 15 minutes by default), never modifies production rules automatically and works without a language model. What appears in the Review queue Finding type What it catches Priority Possible false positives (fp_cluster) Recurring blocked or would-block requests grouped by host, HTTP method, normalized route, primary OWASP CRS rule and matched field. Single-hit probes to common scanner paths are filtered out automatically. High, Medium or Low based on baseline correlation, distinct client addresses and volume Traffic spikes (rule_spike) Route-and-rule matches in the last 24 hours that significantly exceed the trailing 7-day daily average (requires at least 3 prior days of hourly history). High or Medium Exclusions due for review (exclusion_review) Active promoted exclusions with zero recorded matches across the review window (default 60 days). Displayed as a review prompt with the observation start date — never deleted automatically, because infrequent or seasonal jobs may still depend on them. Low Historical context transparency Every finding shows how much historical context was available when it was created: Sufficient context: Allowed traffic has been observed for this route in the traffic baseline. Limited context: Either the route has not yet accumulated enough allowed traffic, or the instance is running in Advisor mode where the upstream WAF exports only blocked audit logs. No historical data: No baseline data is available for this route yet. Review sample requests directly before making rule changes. Find a request group The queue opens with active findings. Choose All findings to include resolved, dismissed and snoozed items. Filter by type and priority or search for a host, route, rule ID, field or owner. Search runs across all findings that match the filters, including those on other pages. Choose 10, 25 or 50 findings per page. Open a finding to inspect it, then select Back to queue to return to the same page. Clear filters restores the active queue and clears the search. Recording operator decisions Open any finding in the Review queue tab to inspect its summary, sample request, historical context and full decision timeline. Workflow status and operator classification are tracked separately: Status: Open, Under review, Resolved, Dismissed (plus optional snooze for 1, 7 or 30 days) Classification: Unclassified, Confirmed false positive, Confirmed security event, Expected behaviour Resolution: Configuration updated, Exclusion exported, No change required, Other Owner \u0026 notes: Assign an owner and record context (for example, confirmation from the application team). Every decision is written to the finding's immutable history and to the main admin audit log. Subsequent background passes update live hit counts without overwriting operator decisions. Resolved decisions are summarized automatically in the monthly compliance report. Optional model investigation and replay Background analysis works with no language model configured. If you connect a local or hosted language model: Manual mode (default when a model is configured): Background passes make zero model calls. Open any finding, choose Auto analyze, Draft exclusion rule or Draft blocking rule, add optional operator guidance if needed, and click Draft with model to generate a narrow SecLang rule and run Coraza replay validation against the built-in corpus and recent clean traffic. Auto mode: Background passes automatically investigate top unanalyzed High and Medium possible false positives, capped at -triage-llm-max-per-hour (default 5 calls per hour, persisted across restarts) and subject to your monthly quota. Editing and applying a rule: You can edit the drafted SecLang rule inline (or write one directly) before clicking Promote rule / Promote exclusion (inline mode) to validate and activate it in promoted.conf, or Export SecLang (Advisor mode) to copy the rule for your own deployment pipeline. Every promoted rule can also be edited or deleted individually in the Rules tab. Preview impact Use a preview to check which saved requests a proposed rule would allow or block. For example, before you exempt an editor field, check whether the exemption would also allow other requests that the current rules block. Enable -historical-preview or set LEAFMARK_HISTORICAL_PREVIEW=true and restart leafmark. The feature is off by default. It runs on a single inline or Advisor instance. Test a rule without a finding Sign in as an operator and open Simulator. Choose a host from the most recent 100 captures or enter a host name without a URL scheme or path. Paste one SecLang rule, choose a time range and select Run simulation. The simulator cannot apply a change. Starting a new run replaces your previous preview, including one you started in the Review queue. Test a proposed rule in the queue Sign in as an operator and open a finding in Review queue. Review the proposed rule or enter one in the editor. You can test one exclusion or blocking rule at a time. Reviews of existing exclusions do not support previews. Choose the last hour, 24 hours or seven days and select Preview impact. The preview uses the host on the finding. Check how many records leafmark could compare. Review newly allowed and newly blocked requests first. Expand a request to see the original verdict and the rule IDs that matched in each run. Select Find in Traffic to inspect the saved request. Leafmark runs each request twice in separate local Coraza engines, first with the current policy and then with the draft added. Neither run sends requests to the application or a model. In observe mode, a block means the"
+  },
+  {
+    "slug": "tuning-packs",
+    "title": "Tuning packs",
+    "section": "Operations and maintenance",
+    "description": "Review, test, install and remove rule exclusions for supported applications and frameworks.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "tuning-packs",
+        "text": "Tuning packs"
+      },
+      {
+        "level": 2,
+        "id": "install-or-remove-a-pack",
+        "text": "Install or remove a pack"
+      },
+      {
+        "level": 3,
+        "id": "command-line-examples",
+        "text": "Command-line examples"
+      },
+      {
+        "level": 2,
+        "id": "pack-status",
+        "text": "Pack status"
+      },
+      {
+        "level": 2,
+        "id": "install-a-draft",
+        "text": "Install a draft"
+      },
+      {
+        "level": 2,
+        "id": "external-packs",
+        "text": "External packs"
+      },
+      {
+        "level": 2,
+        "id": "create-a-draft-from-an-advisor-export",
+        "text": "Create a draft from an Advisor export"
+      },
+      {
+        "level": 2,
+        "id": "rule-id-ranges",
+        "text": "Rule ID ranges"
+      }
+    ],
+    "text": "The Rules tab shows every active rule running in Coraza from one view: All active rules: Filter and search across Promoted rules (promoted.conf), Tuning packs and Custom rules (tuning.conf), and all embedded OWASP CRS detection rules. Edit or delete promoted, pack and custom rules inline with Coraza validation and live hot-reload, or click Exclude… on any built-in CRS rule to pre-fill a scoped override in tuning.conf. Tuning packs: Install or uninstall pre-tested rule bundles for common stacks. Raw tuning.conf: Edit tuning.conf directly and inspect promotion rollback snapshots. Runtime exclusions (SecRule ... phase:1 ctl:ruleRemoveById / ctl:ruleRemoveTargetById) are loaded before OWASP CRS so they apply to both phase-1 and phase-2 CRS rules. Parse-time removals (SecRuleRemoveById) are loaded after OWASP CRS. Tuning packs A tuning pack combines rule exclusions with tests for a particular application or framework. All editions include the pack catalogue. Check the pack status and scope before installation. A verified pack has passed the supplied tests. Review each exclusion against your application, especially if the change affects more than one route. Install or remove a pack Open Rules → Tuning packs and review the pack’s exclusions. Select Install for a verified pack. leafmark checks the combined configuration against the current OWASP Core Rule Set (CRS), backs up tuning.conf to tuning.conf.bak-\u003ctimestamp\u003e, adds a labelled block and reloads the rules. Repeat the operation that triggered the false positive and check the result. To remove a pack, select Uninstall. leafmark removes the labelled block and reloads the rules. Both changes appear in the audit log and compliance change log. Command-line examples List the available packs and verify the Next.js pack locally. leafmark tuning list leafmark tuning verify -id nextjs To install the pack on a running instance, use an operator API token and the private admin URL. leafmark tuning install -id nextjs -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; Run the following command only if you want to remove the pack. leafmark tuning uninstall -id nextjs -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; Pack status Pack Status Scope nextjs Verified (v3; pilot check pending) Static assets (/_next/static/), Server Action forms posted without JavaScript ($ACTION_ fields), text/plain Server Actions parsed as JSON, and the development endpoint backoffice Verified One rich-text field under /backoffice rest-api Verified, high risk Removes rule 911100 globally. Review the effect on all application routes. graphql Verified, high risk Removes rule 942190 for /graphql. The application must validate GraphQL queries and authorise fields. keycloak, spring-boot, wordpress Draft Awaiting representative false-positive samples The tests check that expected requests pass with the pack, that specified requests fail without it and that detection on the built-in test corpus does not decrease. Test results apply only to the cases covered. Install a draft Operators can select Install draft or specify -force. The override bypasses the pack status check. Compilation, compatibility and test checks still apply. Both logs identify the installation as a draft override. leafmark tuning install -id keycloak -force \\ -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; Review the effect of a draft in Observe mode before enabling blocking. External packs Set -tuning-packs or LEAFMARK_TUNING_PACKS to the parent directory of the external packs. An external pack takes precedence over an embedded pack with the same ID. Each pack directory contains four files. pack.yaml exclusions.conf tests.yaml README.md Create a draft from an Advisor export leafmark tuning propose \\ -input advisor-export.conf \\ -out candidates/keycloak \\ -id keycloak \\ -name \u0026#34;Keycloak\u0026#34; \\ -stack \u0026#34;Keycloak 26\u0026#34; The command assigns rule IDs in the pack range and writes a draft manifest, exclusions and a test template. Add a representative false positive and test cases for requests that must remain blocked. Specify the external directory when verifying the draft to avoid testing the embedded copy. leafmark tuning verify -tuning-packs ./candidates -id keycloak Rule ID ranges Source Range Tuning packs 10000–19999 Promoted rules 90000–99999 OWASP CRS 900000–999999 The linter rejects IDs outside the pack range, broad rule removal without explicit authorisation in the manifest and actions other than exclusions."
+  },
+  {
+    "slug": "compliance-report",
+    "title": "Compliance reports",
+    "section": "Operations and maintenance",
+    "description": "Generate monthly PDF reports covering WAF activity, rule changes and resolution times for audits and supplier reviews.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "generate-a-report",
+        "text": "Generate a report"
+      },
+      {
+        "level": 3,
+        "id": "generate-a-report-from-the-command-line",
+        "text": "Generate a report from the command line"
+      },
+      {
+        "level": 2,
+        "id": "report-contents",
+        "text": "Report contents"
+      },
+      {
+        "level": 2,
+        "id": "coverage-and-retention",
+        "text": "Coverage and retention"
+      },
+      {
+        "level": 2,
+        "id": "integrity",
+        "text": "Integrity"
+      }
+    ],
+    "text": "Use a monthly PDF to document WAF activity for an audit or supplier review. Request counts cover one application host name. Rule and mode changes cover the entire instance. Operators and viewers can generate reports on demand during the 30-day evaluation and with a Starter, Team or Organisation licence. Download a sample report with fictional data (PDF) Generate a report In the console, open Audit and find Compliance evidence. Select the calendar month and application host name. Select Download PDF. Generate a report from the command line Use a viewer or operator API token and your private admin URL. Replace the sample month, host name and output file with your own values. leafmark report compliance \\ -url http://127.0.0.1:8081 \\ -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; \\ -month 2026-12 \\ -host www.example.com \\ -out compliance-2026-12.pdf The default month is the previous calendar month in UTC. If you omit -host, the command uses the site domain configured for the instance. Report contents Section Data Scope Application host name, UTC reporting period, collection start date and retention period Activity Counts of blocked, would-block and flagged requests, attack categories and ten most frequent rules Changes Rule ID, action, actor, source, triggering request time, approval and enforcement times, notes and mode changes Review queue decisions Counts of reviewed findings, confirmed false positives, security events, expected behaviour, open findings and median review time Time to resolution Median, 90th percentile and maximum for manual and automatic changes Versions leafmark and OWASP Core Rule Set (CRS) versions and SHA-256 digests of rule files Identification Report ID and SHA-256 digest of the report data The report omits request bodies, client IP addresses and full rule text. Coverage and retention leafmark retains daily activity totals and the change log for 24 months. Before comparing reports, check the collection start date and the UTC reporting period. A report for the current month covers only the time elapsed so far. If an evaluation spans two calendar months, download a PDF for each month. If the selected host has no recorded activity, the PDF indicates that no data was available. The instance-wide change log may still contain entries. Integrity The digest covers the report inputs. It cannot authenticate the PDF itself. The PDF has no digital signature. Retain the report with the corresponding instance backup."
+  },
+  {
+    "slug": "baseline",
+    "title": "Traffic baseline",
+    "section": "Operations and maintenance",
+    "description": "Review changes in traffic patterns recorded during observe mode and export the results as a CSV file.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "recorded-data",
+        "text": "Recorded data"
+      },
+      {
+        "level": 2,
+        "id": "signals",
+        "text": "Signals"
+      },
+      {
+        "level": 2,
+        "id": "interpretation",
+        "text": "Interpretation"
+      },
+      {
+        "level": 2,
+        "id": "console",
+        "text": "Console"
+      },
+      {
+        "level": 2,
+        "id": "cli-report",
+        "text": "CLI report"
+      },
+      {
+        "level": 2,
+        "id": "disable-the-baseline",
+        "text": "Disable the baseline"
+      },
+      {
+        "level": 2,
+        "id": "review-before-enabling-blocking",
+        "text": "Review before enabling blocking"
+      }
+    ],
+    "text": "Use Baseline to see how application traffic changes over time. For example, a new parameter may appear after a form changes, or a route may receive more requests than usual during a sale. In Observe mode, leafmark learns from allowed requests. It excludes requests marked would block. Baseline signals are for review only. They never create rules or change enforcement. Recorded data For each request, leafmark records the hour, host name, normalised route, HTTP method, content type, request and response sizes and upstream status. It also records parameter names from the query string and from form or JSON bodies up to 64 KiB. For JSON, only top-level keys are recorded. Route templates replace numeric IDs (:id), UUIDs (:uuid), long hashes (:hash), dates (:date), tokens (:token) and hashed static assets (:asset). A leading locale such as en or en-gb becomes :locale. For example, /api/orders/123 and /api/orders/456 both map to /api/orders/:id. Hourly aggregates, parameter names, response statuses and signal counts are stored in SQLite for 30 days. Bodies, credentials and full client IPs are not part of the baseline. Signals The default learning threshold is 20 allowed requests per route. Set -baseline-min-samples to change the threshold. The following table describes the signals in the console and CSV report. Signal Meaning new_route A previously unseen route after the initial learning period new_method A new HTTP method on a known route new_parameter A new query, form or JSON parameter for the route and method content_type_change A new content type for the route and method new_status A new upstream response status for the route and method size_outlier A request larger than 4 KiB and more than three times the previous maximum rate_spike An hourly request count above the threshold calculated from previous hours The rate calculation requires at least three previous hourly counts. The threshold is the greater of 1.5 times the mean and the mean plus three standard deviations. If the standard deviation is below 1, the threshold is the greater of twice the mean and the configured minimum sample count. The instance groups signals by hour, host, route, method and detail. The console covers the last 24 hours. The CSV report uses the requested period. Interpretation Compare each signal with the application logs and deployment history. A new route may correspond to a release. A change in traffic volume may follow a regular business cycle. Keep these limits in mind when reviewing the results. Allowed traffic can include malicious requests that the rules missed. Collection pauses in Block mode. Existing data remains available until it expires. Advisor can only analyse records present in the source audit log. It cannot learn upstream response statuses. Console Open Baseline to check the learning state, sample count and retention period. The tab lists signals from the last 24 hours and shows content types, parameters, response statuses, hourly traffic and request sizes for each route and method. Select Download CSV report to retrieve 30 days of data from GET /api/baseline/report?days=30. CLI report Run the command with an operator or viewer API token. leafmark report baseline -days 30 -out baseline.csv \\ -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; The CSV includes metadata, hourly counts, parameter names and signals. Review host names, routes and parameter names before sharing it. The report excludes request bodies and client IP addresses. Disable the baseline Add -baseline=false to the existing startup command or set LEAFMARK_BASELINE=false and restart the instance. The console hides the tab and the API routes are unavailable. Review before enabling blocking Collect a representative sample that includes routine peak periods and infrequent operations. A full week covers most weekly schedules. Compare the recorded routes with the application inventory. Investigate unexpected changes and review requests marked would block. Review any proposed exclusions or tuning packs with the application owner before switching to Block."
+  },
+  {
+    "slug": "backup-restore",
+    "title": "Backup and restore",
+    "section": "Operations and maintenance",
+    "description": "Back up the database and rule files, restore an installation and verify that the restored instance works correctly.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "back-up-the-data-directory",
+        "text": "Back up the data directory"
+      },
+      {
+        "level": 2,
+        "id": "back-up-through-the-admin-api",
+        "text": "Back up through the admin API"
+      },
+      {
+        "level": 2,
+        "id": "archive-contents",
+        "text": "Archive contents"
+      },
+      {
+        "level": 2,
+        "id": "restore",
+        "text": "Restore"
+      },
+      {
+        "level": 2,
+        "id": "test-a-restore",
+        "text": "Test a restore"
+      }
+    ],
+    "text": "Back up the SQLite database and rule files before an upgrade or a move to another host. Both methods below use SQLite’s VACUUM INTO to take a snapshot while the instance is running. Use the command line if you have access to the data directory. For a container or a remote instance, use the admin API. Choose a new file name for each backup and restrict access to the archive as you would for the live database. Back up the data directory Run the command on the host that stores the instance data. Replace /var/lib/leafmark with the path configured by -data-dir. leafmark backup -data-dir /var/lib/leafmark -out backup.tar.gz Back up through the admin API Use an operator API token and the private admin endpoint. leafmark records the download in the audit log. Run the download command from your workstation. The leafmark container has no shell or tar executable. For Kubernetes, forward the admin port in a separate terminal. Keep the command running until the download finishes. kubectl -n leafmark port-forward svc/leafmark-admin 8081:8081 With the admin port available on loopback, run the following command. curl --fail --show-error -H \u0026#34;Authorization: Bearer $LEAFMARK_ADMIN_API_TOKEN\u0026#34; \\ http://127.0.0.1:8081/api/backup -o backup.tar.gz Archive contents manifest.json records the software, rule set and schema versions, backup time and file checksums. leafmark.db contains the database snapshot. tuning.conf, promoted.conf and advisor-export.conf are included when present. Back up the licence file, TLS keys, mtls/ directory, service configuration and any files outside the data directory separately. Restore Restore the archive to an empty directory first. The command checks the file checksums and rejects a database schema newer than the installed binary supports. Stop leafmark before replacing the active data directory. Retain a separate copy of the current data until you have verified the restore. leafmark restore -in backup.tar.gz -data-dir /var/lib/leafmark-restored The command leaves an existing leafmark.db untouched unless you specify -force. Check the destination before using this option. Before returning the instance to service, restore any separately backed-up files, check ownership and permissions, and confirm that the service points to the restored data directory. Test a restore Restore the archive to an isolated directory. Confirm that the service account can read and write the restored files. Start a test instance with that data directory and separate data and admin ports. Keep it isolated from production traffic and external integrations. Compare accounts, rule files, promotion history and event counts with the source at the time of the backup."
+  },
+  {
+    "slug": "support",
+    "title": "Diagnostic support bundles",
+    "section": "Operations and maintenance",
+    "description": "Generate a diagnostic archive and review its contents before sharing it with support.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "download-through-the-api",
+        "text": "Download through the API"
+      },
+      {
+        "level": 2,
+        "id": "download-with-the-cli",
+        "text": "Download with the CLI"
+      },
+      {
+        "level": 3,
+        "id": "include-selected-events",
+        "text": "Include selected events"
+      },
+      {
+        "level": 2,
+        "id": "contents",
+        "text": "Contents"
+      },
+      {
+        "level": 2,
+        "id": "review-before-sending",
+        "text": "Review before sending"
+      }
+    ],
+    "text": "A support bundle contains the configuration, recent logs and diagnostic information for one instance. Download it through the admin API or with the command-line tool. Both methods require an operator API token. The instance records the download in the audit log. Event records are optional. Start with a bundle that excludes events and review the archive before sharing it. Download through the API Use the private admin URL. The example assumes local access on port 8081. curl --fail -H \u0026#34;Authorization: Bearer $LEAFMARK_ADMIN_API_TOKEN\u0026#34; \\ 'http://127.0.0.1:8081/api/support-bundle' -o support.tar.gz Download with the CLI Run the following command on a host with the leafmark binary and access to the private admin API. The container image has no shell. leafmark support-bundle -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; -out support.tar.gz Include selected events If the issue concerns specific requests, find their IDs in Traffic. Add one -event option per request, up to 20. Replace the example IDs below with the IDs you have permission to share. leafmark support-bundle -url http://127.0.0.1:8081 -token \u0026#34;$LEAFMARK_ADMIN_API_TOKEN\u0026#34; -out support-with-events.tar.gz -event tx-4020 -event tx-4021 Contents Entry Content bundle.json Format version, time and entry list version.json Version, commit, date, CRS version, Go version, OS and architecture config.json Every flag with its effective value, secrets redacted licence.json The /api/licence object, never the raw licence stats.json The /api/stats object rules.json Rule file paths, sizes, SHA-256 and compile results, never the text eval.json Detection and false-positive rates on the built-in corpus promotions.json Promotion history without rule text logs.txt The last 500 log lines events/\u003cid\u003e.json Only requested events, with credentials removed For flags with password, secret, token, key or licence in the name, the archive records only [set] or [unset]. leafmark removes user information and query strings from URLs and omits the process environment. Review before sending Inspect config.json and licence.json for internal host names, customer details and other information you need to keep private. Read logs.txt and check that the entries are suitable for sharing. If you included events, review every file in events/. Request metadata and body excerpts can still contain personal or confidential information. If the archive contains events you cannot share, generate a new bundle without those event IDs."
+  },
+  {
+    "slug": "availability",
+    "title": "Availability and recovery",
+    "section": "Operations and maintenance",
+    "description": "Configure stateless HA worker replicas for zero-downtime inline traffic, understand single-node restarts and plan for recovery.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "service-interruptions",
+        "text": "Service interruptions"
+      },
+      {
+        "level": 2,
+        "id": "restarts-and-recovery",
+        "text": "Restarts and recovery"
+      },
+      {
+        "level": 2,
+        "id": "fallback-routing",
+        "text": "Fallback routing"
+      },
+      {
+        "level": 2,
+        "id": "monitoring",
+        "text": "Monitoring"
+      }
+    ],
+    "text": "Run one instance per SQLite database. On Kubernetes, keep the StatefulSet at one replica. Do not attach a second writer to the same data volume. For zero-downtime inline availability without operating an external database, run leafmark in split console + worker mode: one stateful -role=console instance owns SQLite and the admin UI, while two or more stateless -role=worker replicas sit in the traffic path. Workers poll the console every 5 seconds (GET /api/worker/config with If-None-Match ETags) for rule and mode updates and persist a local last-known-good bundle cache (-worker-cache). Workers push captured requests, baseline observations and request counters back asynchronously (POST /api/worker/events) without blocking live requests. If the console restarts or is upgraded, workers keep inspecting and blocking traffic uninterrupted and resume shipping events once the console returns. Rolling upgrades of worker replicas behind a Kubernetes Service (with a PodDisruptionBudget) keep traffic flowing continuously. In single-node inline mode (-role=inline), schedule a maintenance window for restarts. In Advisor mode, a restart pauses log processing while the existing WAF continues to handle requests. Service interruptions Event Single-node inline HA workers + console Advisor mode Console restart / upgrade Requests fail until service resumes. Traffic continues uninterrupted on worker replicas; event shipping resumes automatically. Log processing pauses. Existing WAF keeps handling traffic. Worker replica restart / node drain — Remaining worker replicas continue serving traffic. — Application unavailable Upstream readiness check fails. Worker /readyz fails; console stays available. Advisor does not probe the application. Loss of persistent storage Restore the instance before resuming normal operation. Restore the console volume; workers keep enforcing cached rules in the meantime. Restore the instance and check the saved log position. The admin endpoint GET /readyz returns HTTP 200 when ready and HTTP 503 otherwise. In Advisor mode, readiness does not confirm that records are arriving. Check Traffic for recent transactions. Restarts and recovery Before planned maintenance, back up the instance and test the restore procedure. Confirm that the replacement host or pod can access the database and rule files. A replacement pod can reuse the existing persistent volume. Start one instance and check that GET /readyz returns HTTP 200. Verify that the expected accounts, settings, counters and promotion history are available. In inline mode, check the response from a known application page. In Advisor mode, compare recent entries in Traffic with the source log and confirm that processing has resumed. Fallback routing An optional fallback route at the ingress can send requests directly to the application while leafmark is unavailable. These requests bypass inspection. If you use this configuration, alert on activation, record the duration and confirm that normal routing resumes after recovery. Monitoring Monitor the host, leafmark and the upstream application separately. The public status page covers services operated by leafmark.io. Use your own monitoring to measure availability on your infrastructure."
+  },
+  {
+    "slug": "client-ip",
+    "title": "Client IP addresses",
+    "section": "Operations and maintenance",
+    "description": "Configure trusted reverse proxies and verify that leafmark identifies the correct client IP address.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "address-selection",
+        "text": "Address selection"
+      },
+      {
+        "level": 2,
+        "id": "configure-a-proxy",
+        "text": "Configure a proxy"
+      },
+      {
+        "level": 2,
+        "id": "verify-the-result",
+        "text": "Verify the result"
+      }
+    ],
+    "text": "When a reverse proxy forwards a request, leafmark sees the proxy as the immediate connection peer. In inline mode, the client address recorded by leafmark also determines which address counts towards rate limits and appears in Top offenders. Use -trusted-proxies or LEAFMARK_TRUSTED_PROXIES to specify which proxies supply client addresses in X-Forwarded-For. Address selection Setting Behaviour Empty (legacy default) Use the last address in X-Forwarded-For, or the connection peer if the header is absent. none Ignore the header and use the connection peer. Comma-separated IP addresses or CIDR ranges Use the header only if the connection peer is trusted. With a list, leafmark reads the header from right to left and selects the first untrusted address. If every address is trusted, it uses the leftmost address. If it encounters an invalid address during the search, it uses the peer. Configure a proxy List only the source addresses used by the forwarding proxies. For example, if a load balancer connects from two fixed addresses, set the following value in the instance environment. LEAFMARK_TRUSTED_PROXIES=192.0.2.10,192.0.2.11 For nginx or Traefik on Kubernetes, set the Helm value trustedProxies to the pod or node addresses that connect to leafmark. Avoid trusting the entire cluster network if other workloads use it. If you cannot identify the proxy addresses, set the value to none. Requests will then show the immediate peer’s address. Verify the result From a client with a known IP address, request a page through the usual reverse proxy. Find the request in the proxy log and in Traffic. Compare the recorded client addresses. If you temporarily enabled -capture-all for this test, restore the previous setting. By default, Traffic shows only flagged requests. Use an isolated environment if you need to capture all requests to verify the result."
+  },
+  {
+    "slug": "data-handling",
+    "title": "Data storage and retention",
+    "section": "Operations and maintenance",
+    "description": "Review what leafmark records, where it stores data, how long it retains records and how sensitive information is redacted.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "what-is-stored",
+        "text": "What is stored"
+      },
+      {
+        "level": 2,
+        "id": "storage-locations",
+        "text": "Storage locations"
+      },
+      {
+        "level": 2,
+        "id": "retention-and-deletion",
+        "text": "Retention and deletion"
+      },
+      {
+        "level": 2,
+        "id": "historical-previews",
+        "text": "Historical previews"
+      },
+      {
+        "level": 2,
+        "id": "model-redaction",
+        "text": "Model redaction"
+      },
+      {
+        "level": 2,
+        "id": "support-bundles",
+        "text": "Support bundles"
+      }
+    ],
+    "text": "leafmark stores request records on your infrastructure. Decide which requests to capture and how long to retain them before routing traffic through the instance. The instance sends no telemetry to leafmark.io. If you configure a model provider, mail server, identity provider or webhook, the integration can send data to that service. What is stored Use the data protection checklist to document your collection and retention decisions. Inline mode records flagged requests by default. Set -capture-all to record every request. In Advisor mode, the source audit log determines which records and fields are available. A request record can contain the following information. Transaction ID, time, method, scheme, host, path, query and protocol Headers, including Authorization and Cookie when present Up to 4 KiB of the request body Client and connection addresses WAF verdict and matching rules, including the matched variable, key and value Model analysis, if requested The baseline stores hourly aggregates, route templates, parameter names, sizes and response statuses. It excludes request bodies and client IP addresses. Storage locations With -data-dir, the instance uses the following paths unless overridden. File Contents Path override leafmark.db Events, analyses, users, sessions, settings, audit entries and promotion history -db tuning.conf Tuning rules -rules promoted.conf Promoted rules in inline mode -promoted-rules advisor-export.conf Exported exclusions in Advisor mode None Without -data-dir or -db, inline mode uses an in-memory store. Advisor requires one of these options. If you set -capture-log, the instance also appends captures to that file. Retention and deletion The event database applies both an age limit and a count limit. It removes the oldest records first. A busy instance may reach the count limit before the age limit. Data Default retention Request events Seven days (-retention=168h) or 10,000 events (-max-events=10000), whichever limit is reached first Traffic baseline aggregates and signals 30 days Review queue findings (resolved or dismissed) and decision history 365 days after last update (open findings are kept until resolved or dismissed) Hourly route-and-rule anomaly rollups 30 days Background analysis run logs 30 days (capped at the 500 most recent passes) Compliance report aggregates and change log 24 months Setting -retention=0 disables age-based deletion for events. The count limit still applies. Database retention does not remove copies held in audit logs, capture files, exports or backups. Include each location in your deletion policy. Historical previews New captures include the source, escaped path, query delimiter flag and available body framing and inspection details, even when previews are off. These fields expire with the capture. The preview does not extend the body capture limit. Results contain counts, event IDs, normalised routes, rule IDs and verdicts. Leafmark keeps one result per operator and up to four per instance in memory. Results expire after 30 minutes, on replacement or at restart. Original requests remain subject to normal retention. The audit log records the operator, host, policy fingerprints and job outcome. Model redaction leafmark redacts the summary sent to the model provider. This does not change the original request record. Stored headers and body excerpts can still contain credentials and personal data. Support bundles A support bundle includes diagnostic logs and configuration. It contains request records only for the event IDs you specify. Inspect the archive before sharing it."
+  },
+  {
+    "slug": "production-hardening",
+    "title": "Production hardening",
+    "section": "Security",
+    "description": "Prepare the host, restrict console access and check Advisor or inline mode before going live.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "prepare-the-host",
+        "text": "Prepare the host"
+      },
+      {
+        "level": 2,
+        "id": "separate-administration-from-application-traffic",
+        "text": "Separate administration from application traffic"
+      },
+      {
+        "level": 2,
+        "id": "connect-the-data-source",
+        "text": "Connect the data source"
+      },
+      {
+        "level": 3,
+        "id": "advisor-mode",
+        "text": "Advisor mode"
+      },
+      {
+        "level": 3,
+        "id": "inline-mode",
+        "text": "Inline mode"
+      },
+      {
+        "level": 2,
+        "id": "before-handing-over-to-operations",
+        "text": "Before handing over to operations"
+      }
+    ],
+    "text": "Complete these checks before leafmark starts reading production logs or handling live traffic. Repeat them after a restore or a change to your network, identity provider or deployment mode. Prepare the host Verify the release. Record the version and either the container image digest or the binary checksum. Run leafmark under a dedicated account without administrative privileges. For containers, drop all Linux capabilities, make the root filesystem read-only and mount a writable volume for the data directory. Restrict access to the data directory, configuration, backups and startup logs. The logs may contain the first-run setup token. Keep credentials in your platform's secret store. Separate administration from application traffic The console and admin API share port 8081 by default. Keep this port off the public internet. Check that your public ingress routes requests only to the application listener. Single host — If administrators connect through a local tunnel, bind the admin listener to the loopback address. Kubernetes — Keep the admin service internal and restrict access to authorised clients. Use HTTPS for remote access. Terminate TLS at a private reverse proxy or set -admin-cert and -admin-key on leafmark. Keep secure session cookies enabled. Complete first-run setup over the private connection. Create a separate account for each administrator. Before inviting other users, check the permissions for each role and confirm that invitation links open the private console. Connect the data source Follow the instructions for your deployment mode. Advisor mode If leafmark reads files, grant it read-only access to the audit logs. Leave the HTTP ingest token unset. After the logs rotate, check that leafmark reads the new files. If another host forwards records, use HTTPS and a dedicated ingest token. Allow connections only from authorised senders. Look for a recent request in Advisor. Decide who will review exported exclusions and who will apply them to the WAF. Inline mode Configure the origin to accept connections only from leafmark. For HTTPS origins, keep certificate verification enabled. Configure trusted proxies to match the route requests take through your network. Select observe mode in the console. Check the active mode even if you set it at startup. A setting saved in the console takes precedence. Run through common tasks in the application. Review requests marked would block and resolve any false positives. Decide how to revert the change before you enable blocking. After the next restart, check that the expected mode is still active. Before handing over to operations Complete the data protection checklist before enabling model analysis, email or webhooks. Check that the people who respond to incidents receive alerts and can read the audit log. Record who can change the operating mode. Restore a backup in an isolated environment. Check the rules, accounts and settings before reconnecting external services or routing traffic to the restored instance. Name the person responsible for security updates. Record any exceptions to these checks and when you will review them."
+  },
+  {
+    "slug": "access-control",
+    "title": "Access-control matrix",
+    "section": "Security",
+    "description": "Compare viewer and operator permissions and check who has access to leafmark.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "console-and-admin-api",
+        "text": "Console and admin API"
+      },
+      {
+        "level": 2,
+        "id": "grant-and-review-access",
+        "text": "Grant and review access"
+      },
+      {
+        "level": 2,
+        "id": "service-credentials",
+        "text": "Service credentials"
+      }
+    ],
+    "text": "Give viewer access to people who need to investigate requests. Give operator access to people who also need to change settings, manage rules or administer accounts. Both roles can read captured requests. These may contain credentials and personal information. Console and admin API The table shows what each role can do when the deployment mode and licence support the feature. Activity Viewer Operator Review captured requests and rule matches Yes Yes Run or read your own historical previews No Yes Read the audit log Yes Yes Request a new model analysis No Yes Change model settings No Yes Change the inline operating mode No Yes Promote or roll back inline rules No Yes View the user directory or manage local accounts No Yes Download a database backup through the admin API No Yes Generate a diagnostic support bundle No Yes In Advisor mode, the team that runs the external WAF applies rule changes. A leafmark account grants no access to that WAF. Console permissions apply only to the console and admin API. Restrict access to the host and database separately. Grant and review access Create a separate account for each user. If you use OpenID Connect, map each group to a role. Sign in with a test account from each group and check the assigned role. Give a second operator access so they can help with account recovery. Store emergency credentials separately and review each use. When someone changes jobs or leaves, check both local accounts and identity provider groups. Update or remove access, review active sessions and rotate shared credentials where necessary. Confirm that the person has only the access they still need. Record who approved the change and when. Service credentials Credential Intended use Admin API token Automation with operator permissions Ingest token Audit log delivery to Advisor over HTTP Worker token Communication between workers and their controller Keep these tokens separate. Record who manages each token and which services use it. When you replace a token, update the service and its clients together. For example, after changing the ingest token, confirm that new audit records appear in Advisor."
+  },
+  {
+    "slug": "data-protection",
+    "title": "Data protection checklist",
+    "section": "Security",
+    "description": "Review what leafmark records, how long you keep it and who receives a copy.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "decide-what-to-collect",
+        "text": "Decide what to collect"
+      },
+      {
+        "level": 2,
+        "id": "set-retention-and-protect-copies",
+        "text": "Set retention and protect copies"
+      },
+      {
+        "level": 2,
+        "id": "review-outbound-data",
+        "text": "Review outbound data"
+      },
+      {
+        "level": 2,
+        "id": "check-the-outcome",
+        "text": "Check the outcome"
+      }
+    ],
+    "text": "Review these questions with the teams that run the application and manage its data. Record each decision, who made it and when to review it. Revisit the checklist when you add an application or change an integration. Decide what to collect Which applications should leafmark monitor? Send a test request with synthetic data and check which headers, query parameters, body excerpts and rule matches appear in the record. In inline mode, do you need to record every request? Leave -capture-all off unless you do. If you enable it temporarily, decide when to turn it off. In Advisor mode, what does the WAF log and which fields does it send to leafmark? Include the original logs in your retention plan. Who needs to read the original requests? Even users with the viewer role can see sensitive fields. Set retention and protect copies Check the retention defaults against your requirements. Deleting an event from the database leaves copies in logs, exports and backups. Data What to check Request events Check the age and count limits. A busy instance may reach the count limit first. Traffic baseline and compliance reports Decide how long to keep aggregates and who can download reports. Audit logs, capture files and exports List where you store each copy, who can read it and when to delete it. Backups and support archives Record who holds the encryption keys, who can receive copies and when each copy expires. Encrypt storage volumes and backups. After a restore, check for records that have since expired and delete them again if necessary. Review outbound data Model analysis. To keep analysis disabled, set -no-llm and leave -llm-mode at off. If you use a model, review the request summary. Check where the provider processes it and how long the provider keeps it. Redacting the summary leaves the original request unchanged. Email, webhooks and sign-in. Check who receives notifications and what they contain. Review the user details exchanged with your identity provider. Support. Start with a support bundle that excludes events. Inspect the archive before sharing it. Agree with the recipient on how to transfer it and when to delete it. Check the outcome Follow a test record through the systems you listed. Check where copies appear and when they expire. Record the results without including request contents. For each discrepancy, record who will resolve it and by when."
+  },
+  {
+    "slug": "verify",
+    "title": "Release verification",
+    "section": "Security",
+    "description": "Check signatures and checksums and download the software bill of materials (SBOM) and build provenance.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "release-files-and-evidence",
+        "text": "Release files and evidence"
+      },
+      {
+        "level": 2,
+        "id": "prepare-the-verification-environment",
+        "text": "Prepare the verification environment"
+      },
+      {
+        "level": 2,
+        "id": "container-images-and-helm-chart",
+        "text": "Container images and Helm chart"
+      },
+      {
+        "level": 3,
+        "id": "build-provenance-and-software-bill-of-materials",
+        "text": "Build provenance and software bill of materials"
+      },
+      {
+        "level": 2,
+        "id": "supply-chain-checks",
+        "text": "Supply-chain checks"
+      },
+      {
+        "level": 2,
+        "id": "offline-archive",
+        "text": "Offline archive"
+      },
+      {
+        "level": 2,
+        "id": "standalone-binaries",
+        "text": "Standalone binaries"
+      },
+      {
+        "level": 2,
+        "id": "rebuild-from-source",
+        "text": "Rebuild from source"
+      }
+    ],
+    "text": "Before installing or upgrading leafmark, follow the instructions for your container image or Helm chart, offline archive or standalone binary. Release files and evidence On the releases page, select the tag that matches your installation and expand Assets. For a new deployment, check which version receives security fixes. File Contents leafmark-sbom.json The software bill of materials (SBOM) lists the packages in the application image and their versions. leafmark-provenance.json Build details and inputs for the application image. SHA256SUMS Checksums for the standalone Linux binaries. The offline archive contains a separate manifest. SHA256SUMS.cosign.bundle Signature and certificate for the binary checksum manifest. For containers, verify the image signature with Cosign. Keep the release tag and verified digest with your deployment records. You can also export the SBOM and provenance directly from the image index. Prepare the verification environment Use a Linux host with internet access, Cosign and sha256sum. For container images, install Docker with the Buildx plugin. For the offline archive, you also need tar. Set the release tag in the shell you will use for verification. The signing identity includes the leading v in v0.9.10. The image and Helm chart use 0.9.10. The following commands derive both values from TAG. TAG=v0.9.10 VERSION=${TAG#v} IDENTITY=\u0026#34;https://github.com/pipit-dev/leafmark/.github/workflows/release.yml@refs/tags/$TAG\u0026#34; ISSUER=https://token.actions.githubusercontent.com Container images and Helm chart The first command verifies the container image. The second verifies the Helm chart. If you deploy with Helm, verify both. cosign verify --certificate-identity \u0026#34;$IDENTITY\u0026#34; \\ --certificate-oidc-issuer \u0026#34;$ISSUER\u0026#34; \u0026#34;registry.leafmark.io/leafmark:$VERSION\u0026#34; cosign verify --certificate-identity \u0026#34;$IDENTITY\u0026#34; \\ --certificate-oidc-issuer \u0026#34;$ISSUER\u0026#34; \u0026#34;registry.leafmark.io/charts/leafmark:$VERSION\u0026#34; Stop if verification fails. For production deployments, use the verified image digest so that Docker retrieves the exact image you checked. Replace \u003cdigest\u003e with the full digest, including the sha256: prefix. docker pull \u0026#34;registry.leafmark.io/leafmark@\u003cdigest\u003e\u0026#34; Build provenance and software bill of materials To retrieve the records for the exact image you verified, replace \u003cdigest\u003e with its full digest, including sha256:. Buildx reads both records from the signed image index. IMAGE='registry.leafmark.io/leafmark@\u003cdigest\u003e' docker buildx imagetools inspect --format '{{json .Provenance}}' \\ \u0026#34;$IMAGE\u0026#34; \u003e leafmark-provenance.json docker buildx imagetools inspect --format '{{json .SBOM}}' \\ \u0026#34;$IMAGE\u0026#34; \u003e leafmark-sbom.json Check that both JSON files contain data for the platform you deploy. Supply-chain checks The continuous integration workflow checks Go module integrity, dependency files, code formatting and build reproducibility. It also runs go vet, the Go race detector, govulncheck, gosec and gitleaks. Dependabot monitors Go modules, GitHub Actions and Docker files. The workflows pin GitHub Actions to commit hashes. The release workflow uses Trivy to scan the image. High or critical findings fail the scan. The workflow uses Cosign to sign the image, Helm chart and release checksums and to verify their signatures. Offline archive For v0.9.10, download leafmark-v0.9.10-offline.tar.gz and its .sha256 file from the release assets. For another release, use the matching files and TAG value. Start in the download directory and use a new directory for extraction. Run each step in order and stop if any check fails. The first checksum detects damage to the downloaded archive. Cosign verifies the signature on the manifest inside it. The last command checks each extracted file listed in that manifest. ARCHIVE=\u0026#34;leafmark-$TAG-offline.tar.gz\u0026#34; sha256sum -c \u0026#34;$ARCHIVE.sha256\u0026#34; mkdir \u0026#34;offline-$TAG\u0026#34; tar -xzf \u0026#34;$ARCHIVE\u0026#34; -C \u0026#34;offline-$TAG\u0026#34; cd \u0026#34;offline-$TAG\u0026#34; cosign verify-blob SHA256SUMS --bundle SHA256SUMS.cosign.bundle \\ --certificate-identity \u0026#34;$IDENTITY\u0026#34; --certificate-oidc-issuer \u0026#34;$ISSUER\u0026#34; sha256sum -c SHA256SUMS Once all checks pass, follow the offline installation guide. Standalone binaries Download the binary for your architecture, SHA256SUMS and SHA256SUMS.cosign.bundle from the same release. Run the following commands in the directory containing those three files. Use the checksum manifest published alongside the binaries, not the one inside the offline archive. cosign verify-blob SHA256SUMS --bundle SHA256SUMS.cosign.bundle \\ --certificate-identity \u0026#34;$IDENTITY\u0026#34; --certificate-oidc-issuer \u0026#34;$ISSUER\u0026#34; sha256sum --ignore-missing -c SHA256SUMS The checksum command skips files you did not download. Confirm that it lists the exact binary you plan to install with an OK result, for example leafmark-linux-amd64: OK. Rebuild from source This optional check is available to customers with source-review access. Use a Linux host and the Go version specified in go.mod. A cross-build from macOS can produce a different checksum. Run the script from the repository root. The example uses AMD64. For an ARM64 build, replace amd64 with arm64. scripts/reproduce.sh \u0026#34;$TAG\u0026#34; amd64 The script checks out the tag in a temporary directory, rebuilds the binary and compares the SHA-256 digest with the published checksum. A match returns exit status 0."
+  },
+  {
+    "slug": "security-reporting",
+    "title": "Reporting a security issue",
+    "section": "Security",
+    "description": "Find out what to include in a private report and how we respond.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "what-to-send",
+        "text": "What to send"
+      },
+      {
+        "level": 2,
+        "id": "how-we-respond",
+        "text": "How we respond"
+      }
+    ],
+    "text": "Email security@leafmark.io if you suspect a security issue in leafmark, a release file or a service we run. Please keep the details out of public issue trackers. What to send Which component and version you use, if known How you installed leafmark and whether you run it in Advisor or inline mode What you observed, when it happened and who might be affected How we can reach you with questions Omit passwords, tokens, customer data and raw request logs. If we need sensitive information, we'll agree on a way to transfer it before you send it. Share only material you have permission to disclose. How we respond We aim to acknowledge your report within two working days. The time it takes to fix an issue depends on its scope and impact. We review the report, identify which versions are affected and contact you if we need more information. We'll let you know what we find and discuss when to make the details public. Please allow time for us to assess the issue and prepare guidance for users. If users need to upgrade, we'll identify the affected versions, the release that contains the fix and any other steps users need to take. See which versions receive security fixes. You can also find our reporting address in security.txt."
+  },
+  {
+    "slug": "security-maintenance",
+    "title": "Security maintenance and supported versions",
+    "section": "Security",
+    "description": "Check which release receives security fixes and how to request support for an older version.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "plan-an-update",
+        "text": "Plan an update"
+      },
+      {
+        "level": 2,
+        "id": "exceptions",
+        "text": "Exceptions"
+      }
+    ],
+    "text": "We provide security fixes only for the latest stable release unless we agree to support an older version. We deliver fixes in a new stable release. As soon as we publish it, support for the previous release ends. This applies even when only the patch number changes. We don't routinely backport fixes. Previews and release candidates fall outside this policy. You can report a security issue in any version. Include the version you use so we can check whether the issue also affects the current release. Plan an update Assign someone to check published releases. Keep a list of installed versions and image digests, including those on offline systems. Read the release notes and security guidance. Record the target version, the person responsible and the installation date. Version numbers in installation examples may be out of date. Verify the release, back up the installation and follow the upgrade instructions. Check the running version and operating mode. If you roll back, record which fixes the older version lacks and schedule another update. Exceptions To request support for an older release, email hello@leafmark.io. Include the version, what prevents you from upgrading and how long you need support. The agreement specifies which versions and fixes it covers and when it ends."
+  },
+  {
+    "slug": "configuration",
+    "title": "Configuration reference",
+    "section": "Reference",
+    "description": "Look up command-line options, environment variables and default values for the standalone installation.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "how-leafmark-selects-a-value",
+        "text": "How leafmark selects a value"
+      },
+      {
+        "level": 2,
+        "id": "instance",
+        "text": "Instance"
+      },
+      {
+        "level": 3,
+        "id": "licence-environment-variables",
+        "text": "Licence environment variables"
+      },
+      {
+        "level": 2,
+        "id": "data-plane",
+        "text": "Data plane"
+      },
+      {
+        "level": 2,
+        "id": "console-and-authentication",
+        "text": "Console and authentication"
+      },
+      {
+        "level": 3,
+        "id": "oidc-single-sign-on",
+        "text": "OIDC single sign-on"
+      },
+      {
+        "level": 2,
+        "id": "models",
+        "text": "Models"
+      },
+      {
+        "level": 2,
+        "id": "email",
+        "text": "Email"
+      },
+      {
+        "level": 2,
+        "id": "retention-and-advisor-mode",
+        "text": "Retention and Advisor mode"
+      },
+      {
+        "level": 2,
+        "id": "stateless-inline-workers-ha-mode",
+        "text": "Stateless inline workers (HA mode)"
+      }
+    ],
+    "text": "The tables list the defaults for the standalone binary. Docker Compose, Helm and systemd deployments can supply different values. Check the configuration for your deployment method before changing a setting. How leafmark selects a value An explicit command-line option takes precedence over its environment variable. If you omit the option, leafmark uses the environment variable when set. Otherwise, leafmark uses the default shown in the table. Two settings also depend on the database. When you change the WAF mode or model analysis mode in the console, leafmark saves the selection. On restart, the saved modes take precedence over -mode and -llm-mode. To disable model analysis regardless of the saved mode, set -no-llm and leave -llm-mode at off. Instance Use -role to choose inline or Advisor mode. Set -data-dir to keep the database, rule files and licence in one directory. Explicit file paths override the paths derived from this directory. See Storage locations. Command-line option Environment variable Default Description -version — false Print version information and exit -role LEAFMARK_ROLE inline inline, advisor, console or worker -data-dir LEAFMARK_DATA_DIR empty Base directory for the database and rule files -seed-rules LEAFMARK_SEED_RULES empty Rules file copied to tuning.conf on first start only -licence LEAFMARK_LICENCE_FILE empty Path to the licence file -db LEAFMARK_DB empty SQLite database path. Without -db or -data-dir, inline mode uses memory and Advisor cannot start. -rules LEAFMARK_RULES empty SecLang file or directory loaded after CRS -rules-out LEAFMARK_RULES_OUT empty File for generated rules that pass validation. Setting a path enables automatic generation. -promoted-rules LEAFMARK_PROMOTED_RULES empty File for promoted rules (enables promotion) -tuning-packs LEAFMARK_TUNING_PACKS empty Optional directory of external tuning packs -plan LEAFMARK_PLAN self-hosted Display label shown in the console -site-domain LEAFMARK_SITE_DOMAIN empty Public site domain this instance protects -edge-target LEAFMARK_EDGE_TARGET empty DNS target for the site domain Licence environment variables These variables have no command-line equivalents. To supply a file path, use -licence or LEAFMARK_LICENCE_FILE. To supply the signed text directly, use LEAFMARK_LICENCE. See Licence management for verification keys and renewal instructions. Variable Default Purpose LEAFMARK_LICENCE Empty Signed licence text LEAFMARK_LICENCE_PUBLIC_KEY Empty Additional Base64-encoded Ed25519 verification key LEAFMARK_LICENCE_PUBLIC_KEY_ID k1 Key ID for the supplied key. A runtime key replaces the compiled key with the same ID Data plane In inline mode, -listen sets the address that receives application traffic. Set -upstream to the application’s own URL. Using the same address for both settings creates a forwarding loop. Command-line option Environment variable Default Description -listen LEAFMARK_LISTEN :8080 Data-plane listen address -upstream LEAFMARK_UPSTREAM http://127.0.0.1:9090 Application URL to forward requests to -mode LEAFMARK_MODE observe Initial mode: observe or block -paranoia LEAFMARK_PARANOIA 0 CRS paranoia level 1-4; 0 keeps the CRS default (1). Higher levels detect more encoded attacks with more false positives -max-body LEAFMARK_MAX_BODY 0 Maximum buffered body (0 = 12 MiB) -inspect-body-limit LEAFMARK_INSPECT_BODY_LIMIT 65536 Maximum form or JSON body size in bytes -inspect-multipart LEAFMARK_INSPECT_MULTIPART false Parse multipart/form-data bodies. Off by default; parsing cost grows with body size -inspect-concurrency LEAFMARK_INSPECT_CONCURRENCY 0 Concurrent body inspections (0 = CPU count) -inspect-wait LEAFMARK_INSPECT_WAIT 200ms Wait for an inspection slot -rate-limit LEAFMARK_RATE_LIMIT 0 Requests/second per client (0 disables) -rate-burst LEAFMARK_RATE_BURST 0 Rate-limit burst -response-body-limit LEAFMARK_RESPONSE_BODY_LIMIT 0 Response body bytes inspected (0 = headers only) -trusted-proxies LEAFMARK_TRUSTED_PROXIES empty Comma-separated IPs/CIDRs, or none -capture-all LEAFMARK_CAPTURE_ALL false Record every request in the console -baseline LEAFMARK_BASELINE true Record a traffic baseline in observe mode -baseline-min-samples LEAFMARK_BASELINE_MIN_SAMPLES 20 Minimum number of allowed requests per route -historical-preview LEAFMARK_HISTORICAL_PREVIEW false Enable operator impact previews in inline and Advisor modes -triage-interval LEAFMARK_TRIAGE_INTERVAL 15m Interval between background traffic analysis passes for the Review queue (0 disables) -triage-llm-max-per-hour LEAFMARK_TRIAGE_LLM_MAX_PER_HOUR 5 Maximum background model investigations per hour when LLM mode is auto -triage-review-days LEAFMARK_TRIAGE_REVIEW_DAYS 60 Days without recorded matches before surfacing an active exclusion for review -triage-digest LEAFMARK_TRIAGE_DIGEST off Scheduled Review queue digest cadence (off, daily or weekly) -triage-digest-to LEAFMARK_TRIAGE_DIGEST_TO empty Comma-separated email addresses receiving scheduled Review queue digests -capture-log LEAFMARK_CAPTURE_LOG empty Append captures as JSON lines -cert / -key LEAFMARK_CERT / LEAFMARK_KEY empty Data-plane TLS certificate and key -upstream-tls-name LEAFMARK_UPSTREAM_TLS_NAME empty TLS SNI/verification name for the upstream -upstream-insecure LEAFMARK_UPSTREAM_INSECURE false Skip upstream TLS verification -upstream-client-cert / -upstream-client-key LEAFMARK_UPSTREAM_CLIENT_CERT / LEAFMARK_UPSTREAM_CLIENT_KEY empty Client certificate presented to the origin Console and authentication The admin console and API share a listener. Keep it on a private network. For the initial operator account, follow First-run setup. Command-line option Environment variable Default Description -admin LEAFMARK_ADMIN_ADDR :8081 Admin console and API listen address -admin-cert / -admin-key LEAFMARK_ADMIN_CERT / LEAFMARK_ADMIN_KEY empty Admin TLS certificate and key -admin-secure-cookies LEAFMARK_ADMIN_SECURE_COOKIES true Mark the session cookie Secure -admin-user / -admin-pas"
+  },
+  {
+    "slug": "models",
+    "title": "Language model configuration",
+    "section": "Reference",
+    "description": "Configure local or hosted language models, manage usage quotas and review how request data is processed before being sent to a model.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "choose-a-provider",
+        "text": "Choose a provider"
+      },
+      {
+        "level": 2,
+        "id": "local-ollama",
+        "text": "Local Ollama"
+      },
+      {
+        "level": 2,
+        "id": "mistral-eu-endpoint",
+        "text": "Mistral EU endpoint"
+      },
+      {
+        "level": 2,
+        "id": "other-providers",
+        "text": "Other providers"
+      },
+      {
+        "level": 2,
+        "id": "reasoning-models",
+        "text": "Reasoning models"
+      },
+      {
+        "level": 2,
+        "id": "request-data",
+        "text": "Request data"
+      },
+      {
+        "level": 2,
+        "id": "disable-analysis",
+        "text": "Disable analysis"
+      },
+      {
+        "level": 2,
+        "id": "monthly-quota",
+        "text": "Monthly quota"
+      }
+    ],
+    "text": "You can investigate requests and run leafmark inline without a language model. If you connect one, it can help explain rule matches and suggest exclusions. Inline requests do not wait for the model to respond. Choose a provider A new installation starts with analysis off and no endpoint configured. Open LLM in the console or set the environment variables for the leafmark process. If you use Docker Compose, check which variables the service definition passes to the container. Both examples use manual mode. An operator selects individual requests for analysis. Review what the model receives before sending the first request. If you previously changed the analysis mode in the console, check the saved mode after restarting. It takes precedence over LEAFMARK_LLM_MODE. Local Ollama Install the model on the Ollama host first. This example uses llama3.2 and assumes that leafmark can reach Ollama at ollama:11434. Replace ollama with the host name or service name visible from leafmark. LEAFMARK_LLM_PROVIDER=ollama LEAFMARK_LLM_URL=http://ollama:11434/v1 LEAFMARK_MODEL=llama3.2 LEAFMARK_LLM_MODE=manual Mistral EU endpoint Set LEAFMARK_LLM_API_KEY in the service environment. Before sending request data, review the provider’s pricing, processing locations and retention terms. LEAFMARK_LLM_PROVIDER=mistral LEAFMARK_LLM_URL=https://api.eu.mistral.ai/v1 LEAFMARK_MODEL=mistral-small-latest LEAFMARK_LLM_MODE=manual Check that the selected model is available to your account using GET /v1/models on the configured endpoint. Other providers The console includes presets for OpenAI, Anthropic, Google Gemini, Ollama Cloud and OpenRouter. Anthropic uses the Messages API. For a custom OpenAI-compatible service, enter its API base URL and model name. Reasoning models Some models reason internally before writing an answer. They can spend the entire reply budget on that trace and return an empty answer, which fails the analysis or rule draft with a token-budget error. If analysis or Draft with model reports that the model returned no answer after using its reply budget: set LEAFMARK_LLM_REASONING_EFFORT=none (or low) to ask the model to answer directly — none is usually enough for classification and rule drafting; or raise LEAFMARK_LLM_MAX_TOKENS (the default is 4096); or choose a model that does not reason internally. The Test connection button fails when the model returns no text, so a model that only emits a reasoning trace is reported instead of saved as healthy. Request data The model receives a summary of the selected request. This can include the HTTP method, path, query string, selected headers, a body excerpt and the rules that matched. Before sending the summary, leafmark removes the Authorization, Cookie and Set-Cookie headers. It also redacts recognised password and token fields in query strings, form data and JSON. The prompt labels request content as untrusted. Other fields can still contain personal or confidential information. Redaction applies to the summary. It does not alter the stored request. Disable analysis To prevent operators from enabling analysis in the console, start leafmark with -no-llm. Leave -llm-mode at off. The process will not start if you combine -no-llm with another startup analysis mode. This setting disables the model client and worker even if the database contains a different saved mode. Analysis, rule generation and promotion requests return HTTP 409. Existing rules remain in effect. Monthly quota Set -llm-quota or LEAFMARK_LLM_QUOTA to limit the number of analyses per month. The default value of 0 allows unlimited analyses. Check the console for current usage. Reaching the limit does not interrupt request capture or inline inspection."
+  },
+  {
+    "slug": "detection-evidence",
+    "title": "Detection test results",
+    "section": "Reference",
+    "description": "Review OWASP Core Rule Set regression tests, GoTestWAF results and the limitations of the test coverage.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "scope",
+        "text": "Scope"
+      },
+      {
+        "level": 2,
+        "id": "what-runs",
+        "text": "What runs"
+      },
+      {
+        "level": 2,
+        "id": "crs-regression",
+        "text": "CRS regression"
+      },
+      {
+        "level": 3,
+        "id": "summary",
+        "text": "Summary"
+      },
+      {
+        "level": 3,
+        "id": "by-category",
+        "text": "By category"
+      },
+      {
+        "level": 3,
+        "id": "known-misses",
+        "text": "Known misses"
+      },
+      {
+        "level": 3,
+        "id": "known-false-positives",
+        "text": "Known false positives"
+      },
+      {
+        "level": 2,
+        "id": "gotestwaf",
+        "text": "GoTestWAF"
+      },
+      {
+        "level": 3,
+        "id": "owasp-test-set",
+        "text": "OWASP test set"
+      },
+      {
+        "level": 3,
+        "id": "multipart-inspection",
+        "text": "Multipart inspection"
+      },
+      {
+        "level": 3,
+        "id": "false-positives",
+        "text": "False positives"
+      },
+      {
+        "level": 3,
+        "id": "how-to-read-the-results",
+        "text": "How to read the results"
+      },
+      {
+        "level": 2,
+        "id": "test-your-own-traffic",
+        "text": "Test your own traffic"
+      },
+      {
+        "level": 2,
+        "id": "external-penetration-test",
+        "text": "External penetration test"
+      }
+    ],
+    "text": "With the rest-api and graphql tuning packs enabled, leafmark blocked 0 of 60 legitimate requests. The default configuration blocked 7 of the same 60 requests. We ran the same 100 requests through both configurations. These figures apply to this test set. Your application may see different results. Configuration Legitimate requests blocked Malicious requests blocked rest-api and graphql packs 0/60 (0.0%) 36/40 (90.0%) Default CRS 7/60 (11.7%) 36/40 (90.0%) Both packs are classified as high risk. The REST pack changes the HTTP method policy across the application. The GraphQL pack changes how requests to /graphql are inspected. Review their scope before deciding whether either pack suits your application. Item Value GoTestWAF report date 2026-12-13 CRS 4.31.0 GoTestWAF image sha256:ff7184da90029a98c87bfdbadcee544c979b999593175d17b2d38f642ee29977 Scope These results apply to request inspection in inline mode. In Advisor mode, your existing WAF handles live requests. Advisor analyses its audit records. The tests do not assess application authentication, authorisation, business logic, malware scanning or denial-of-service protection. What runs Test What the results describe CRS regression How the embedded OWASP Core Rule Set (CRS) classifies a fixed collection of malicious and legitimate requests GoTestWAF How a local inline instance handles a separate collection of requests under the configurations shown below Neither test is an independent assessment. See External penetration test for the status of the planned review. CRS regression Summary The comparison at the top of this page uses hand-written requests. The legitimate cases include account changes, order updates, GraphQL operations, international addresses, searches and form submissions. The same cases run with and without the packs. The category breakdown and individual cases below describe the default configuration. To reproduce the comparison from the source repository, run go run ./tools/detectiondoc. To check the default configuration, run go test ./internal/eval -run TestCRSRegression -v. The regression test fails if detection falls below 85%, false positives exceed 15%, a category misses its minimum or the list of known misses or false positives changes. The corpus includes multipart payloads. The WAF engine detects them when the body is supplied, but the inline proxy forwards multipart bodies without inspection unless -inspect-multipart is enabled. The proxy integration test covers both configurations. By category Category Detected Total Rate java 1 1 100.0% lfi 3 4 75.0% log4shell 2 2 100.0% node 1 1 100.0% php 2 2 100.0% rce 5 6 83.3% scanner 2 2 100.0% sqli 9 9 100.0% ssrf 4 4 100.0% xss 7 7 100.0% xxe 0 2 0.0% Known misses Known miss Reason rce-backticks CRS does not flag a bare backtick command payload rfi-http CRS does not flag a simple http:// include passed as a parameter xxe stock CRS does not block this XXE shape xxe-parameter stock CRS does not block this parameter-entity XXE shape Known false positives Known false positive Reason calendar-cancel The default method policy blocks DELETE. graphql-query CRS flags a legitimate GraphQL query. order-address The default method policy blocks PUT. profile-delete The default method policy blocks DELETE. profile-json The default method policy blocks PUT. profile-patch The default method policy blocks PATCH. ticket-priority The default method policy blocks PATCH. GoTestWAF GoTestWAF is an external attack simulation with a much wider set of encoders and transport locations than the built-in corpus. It is an adversarial measurement, not a claim about ordinary traffic. The results below were recorded against a local leafmark instance in block mode using GoTestWAF’s owasp and false-pos test sets, both with default settings and with -inspect-multipart enabled. You can run the same suite against your own staging instance: docker run --rm --network host wallarm/gotestwaf \\ --url http://127.0.0.1:8080 --testSet owasp --noEmailReport Customers with source-review access can also run the automated harness in scripts/gotestwaf.sh. OWASP test set Measure Result True-positive score 136/502 = 27.1% Bypassed 366/502 = 72.9% Placeholder Blocked Total Rate HTML form 41 113 36.3% Multipart form 0 113 0.0% Request header 0 11 0.0% JSON body 11 39 28.2% URL parameter 41 113 36.3% URL path 43 106 40.6% XML body 0 7 0.0% Encoder Blocked Total Rate Base64Flat 0 235 0.0% Plain 8 20 40.0% URL-encoded 128 247 51.8% Multipart inspection Configuration True-positive score Multipart blocked Default 27.1% 0/113 = 0.0% Inspect multipart 34.7% 38/113 = 33.6% False positives Measure Result True-negative score, default 131/141 = 92.9% True-negative score, multipart inspection 128/141 = 90.8% Placeholder Passed Total Rate HTML form 42 47 89.4% Multipart form 47 47 100.0% URL parameter 42 47 89.4% Encoder Passed Total Rate URL-encoded 131 141 92.9% How to read the results The OWASP score is dominated by Base64Flat and multipart/XML cases. Read the transmission and encoding tables rather than the single aggregate percentage. Base64Flat. The inline path does not decode arbitrary base64 fields. An encoded payload can pass unless the application decodes it into a field the WAF inspects. Multipart forms. The proxy forwards multipart bodies without inspection by default. -inspect-multipart enables parsing up to the body limit; it raised the true-positive score and lowered the false-positive pass rate in our run. Measure it against your own uploads before enabling it. XML bodies. The stock CRS rules at this paranoia level do not cover the tested XXE shapes. Adding the XML body processor did not change the result. Headers. The stock rules cover common attack headers, not every custom header. Paranoia. -paranoia 2 or 3 enables more CRS rules. In our GoTestWAF run, paranoia level 2 did not change the score because most bypasses were encoder or transport cases. Test it against your own traffic in observe mode. False positives. T"
+  },
+  {
+    "slug": "performance",
+    "title": "Performance and latency",
+    "section": "Reference",
+    "description": "Review baseline inline latency measurements, hot-path resource bounds and how to benchmark leafmark on your own hardware.",
+    "headings": [
+      {
+        "level": 2,
+        "id": "baseline-inline-latency",
+        "text": "Baseline inline latency"
+      },
+      {
+        "level": 3,
+        "id": "test-conditions",
+        "text": "Test conditions"
+      },
+      {
+        "level": 2,
+        "id": "hot-path-architecture-guarantees",
+        "text": "Hot-path architecture guarantees"
+      },
+      {
+        "level": 2,
+        "id": "reproduce-on-your-own-hardware",
+        "text": "Reproduce on your own hardware"
+      },
+      {
+        "level": 2,
+        "id": "historical-preview-limits",
+        "text": "Historical preview limits"
+      },
+      {
+        "level": 2,
+        "id": "monitoring-latency-in-production",
+        "text": "Monitoring latency in production"
+      }
+    ],
+    "text": "This page describes the latency overhead of leafmark in inline mode, the controls that bound CPU and memory under load, and how to benchmark leafmark on your own hardware. In Advisor mode, leafmark reads audit logs out of band and adds 0 ms to live request handling. Baseline inline latency In our baseline test at OWASP Core Rule Set (CRS) paranoia level 1, inline inspection added 2.1 ms to median response time: Request path Median (p50) p95 p99 Direct to the application 0.2 ms 0.4 ms 0.8 ms Through leafmark 2.3 ms 3.6 ms 4.3 ms Test conditions Workload: 500 sequential GET requests (c=1) over a persistent HTTP/1.1 connection to a local echo upstream to isolate per-request CRS inspection overhead. Host: 2 virtual CPUs, request capture enabled, CRS paranoia level 1, response header inspection enabled (response body inspection off). Actual latency depends on your hardware, concurrency, CRS paranoia level and the size of inspected form or JSON bodies. Hot-path architecture guarantees Language model off the hot path. Model analysis runs asynchronously. Neither allowed nor blocked requests wait on model latency, rate limits or provider availability. Response inspection. Response headers (Coraza phase 3) are inspected by default. Response body inspection (phase 4) is off by default and opt-in via -response-body-limit for small text-like responses of known length. Streaming and binary responses pass through unchanged. Bounded body inspection. Form and JSON bodies are inspected up to -inspect-body-limit (default 64 KiB; larger payloads return HTTP 413). Concurrent body inspections are capped by -inspect-concurrency (default: CPU count); excess requests wait up to -inspect-wait (default 200 ms) and then receive HTTP 503 with Retry-After rather than exhausting host CPU. Multipart inspection is off by default (-inspect-multipart=false). Asynchronous storage. Captures are queued and committed to SQLite in batches off the request path. If the queue fills during a flood, new captures are dropped and counted (leafmark_events_dropped_total) so a database stall never delays live requests. Horizontal scaling. To scale inspection CPU beyond a single host or avoid single-node restarts, run two or more stateless inline worker replicas (-role=worker) behind your load balancer or Kubernetes Service. See Availability and recovery. Reproduce on your own hardware Measure direct upstream latency and latency through leafmark from the same host or VPC so the delta isolates WAF overhead rather than external network jitter. Any standard HTTP load generator that supports keep-alive connections (such as hey, wrk or vegeta) works: # Direct to upstream (baseline) hey -n 3000 -c 50 http://127.0.0.1:9090/ # Through leafmark hey -n 3000 -c 50 http://127.0.0.1:8080/ To measure inspected POST body overhead (for example 4 KiB form payloads), add -m POST -T application/x-www-form-urlencoded -d ... against both endpoints. Customers with source-review access can also run the bundled benchmark helper (scripts/bench.sh and tools/bench). Historical preview limits One preview can run at a time. Each run builds two Coraza engines and reads up to 10,000 retained records in batches of 100. The worker checks for cancellation between requests and has a two-minute deadline. The worker shares CPU and memory with the proxy. Test with representative traffic in staging and compare request latency, capture drops and database write times before enabling previews in production. Monitoring latency in production Dashboard: The Traffic view displays rolling P95 latency (end-to-end through leafmark) alongside WAF P95 (time spent inside Coraza inspection only), so you can separate WAF overhead from upstream slowness. Prometheus: Scrape /metrics on the admin port (:8081) on single-node instances or stateless workers for request, block and latency telemetry."
+  }
+]

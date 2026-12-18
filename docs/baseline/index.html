@@ -1,0 +1,251 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic baseline — leafmark docs</title>
+  <meta name="description" content="Review changes in traffic patterns recorded during observe mode and export the results as a CSV file.">
+  <link rel="canonical" href="https://leafmark.io/docs/baseline/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/" class="active" aria-current="page">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Traffic baseline</h1>
+      <p class="docs-lede">Review changes in traffic patterns recorded during observe mode and export the results as a CSV file.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#recorded-data">Recorded data</a></li><li class="lvl2"><a href="#signals">Signals</a></li><li class="lvl2"><a href="#interpretation">Interpretation</a></li><li class="lvl2"><a href="#console">Console</a></li><li class="lvl2"><a href="#cli-report">CLI report</a></li><li class="lvl2"><a href="#disable-the-baseline">Disable the baseline</a></li><li class="lvl2"><a href="#review-before-enabling-blocking">Review before enabling blocking</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Use <strong>Baseline</strong> to see how application traffic changes over time. For
+example, a new parameter may appear after a form changes, or a route may
+receive more requests than usual during a sale.</p>
+<p>In <strong>Observe</strong> mode, leafmark learns from allowed requests. It excludes
+requests marked <strong>would block</strong>. Baseline signals are for review only.
+They never create rules or change enforcement.</p>
+<h2 id="recorded-data">Recorded data</h2>
+<p>For each request, leafmark records the hour, host name, normalised route,
+HTTP method, content type, request and response sizes and upstream status.
+It also records parameter names from the query string and from form or
+JSON bodies up to 64 KiB. For JSON, only top-level keys are recorded.</p>
+<p>Route templates replace numeric IDs (<code>:id</code>), UUIDs (<code>:uuid</code>), long hashes
+(<code>:hash</code>), dates (<code>:date</code>), tokens (<code>:token</code>) and hashed static assets
+(<code>:asset</code>). A leading locale such as <code>en</code> or <code>en-gb</code> becomes <code>:locale</code>.
+For example, <code>/api/orders/123</code> and <code>/api/orders/456</code> both map to
+<code>/api/orders/:id</code>.</p>
+<p>Hourly aggregates, parameter names, response statuses and signal counts are
+stored in SQLite for 30 days. Bodies, credentials and full client IPs are not
+part of the baseline.</p>
+<h2 id="signals">Signals</h2>
+<p>The default learning threshold is 20 allowed requests per route.
+Set <code>-baseline-min-samples</code> to change the threshold. The following table
+describes the signals in the console and CSV report.</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new_route</code></td>
+<td>A previously unseen route after the initial learning period</td>
+</tr>
+<tr>
+<td><code>new_method</code></td>
+<td>A new HTTP method on a known route</td>
+</tr>
+<tr>
+<td><code>new_parameter</code></td>
+<td>A new query, form or JSON parameter for the route and method</td>
+</tr>
+<tr>
+<td><code>content_type_change</code></td>
+<td>A new content type for the route and method</td>
+</tr>
+<tr>
+<td><code>new_status</code></td>
+<td>A new upstream response status for the route and method</td>
+</tr>
+<tr>
+<td><code>size_outlier</code></td>
+<td>A request larger than 4 KiB and more than three times the previous maximum</td>
+</tr>
+<tr>
+<td><code>rate_spike</code></td>
+<td>An hourly request count above the threshold calculated from previous hours</td>
+</tr>
+</tbody>
+</table>
+<p>The rate calculation requires at least three previous hourly counts. The
+threshold is the greater of 1.5 times the mean and the mean plus three
+standard deviations. If the standard deviation is below 1, the threshold
+is the greater of twice the mean and the configured minimum sample count.</p>
+<p>The instance groups signals by hour, host, route, method and detail. The
+console covers the last 24 hours. The CSV report uses the requested period.</p>
+<h2 id="interpretation">Interpretation</h2>
+<p>Compare each signal with the application logs and deployment history.
+A new route may correspond to a release. A change in traffic volume may
+follow a regular business cycle.</p>
+<p>Keep these limits in mind when reviewing the results.</p>
+<ul>
+<li>Allowed traffic can include malicious requests that the rules missed.</li>
+<li>Collection pauses in <strong>Block</strong> mode. Existing data remains available
+until it expires.</li>
+<li>Advisor can only analyse records present in the source audit log. It
+cannot learn upstream response statuses.</li>
+</ul>
+<h2 id="console">Console</h2>
+<p>Open <strong>Baseline</strong> to check the learning state, sample count and retention
+period. The tab lists signals from the last 24 hours and shows content types,
+parameters, response statuses, hourly traffic and request sizes for each
+route and method.</p>
+<p>Select <strong>Download CSV report</strong> to retrieve 30 days of data from
+<code>GET /api/baseline/report?days=30</code>.</p>
+<h2 id="cli-report">CLI report</h2>
+<p>Run the command with an operator or viewer API token.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark report baseline -days <span class="m">30</span> -out baseline.csv <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -url http://127.0.0.1:8081 -token <span class="s2">&#34;</span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span>
+</span></span></code></pre><p>The CSV includes metadata, hourly counts, parameter names and signals.
+Review host names, routes and parameter names before sharing it. The report
+excludes request bodies and client IP addresses.</p>
+<h2 id="disable-the-baseline">Disable the baseline</h2>
+<p>Add <code>-baseline=false</code> to the existing startup command or set
+<code>LEAFMARK_BASELINE=false</code> and restart the instance. The console hides the
+tab and the API routes are unavailable.</p>
+<h2 id="review-before-enabling-blocking">Review before enabling blocking</h2>
+<ol>
+<li>Collect a representative sample that includes routine peak periods and
+infrequent operations. A full week covers most weekly schedules.</li>
+<li>Compare the recorded routes with the application inventory.</li>
+<li>Investigate unexpected changes and review requests marked <strong>would block</strong>.</li>
+<li>Review any proposed exclusions or <a href="/docs/tuning-packs/">tuning packs</a> with
+the application owner before switching to <strong>Block</strong>.</li>
+</ol>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/compliance-report/"><span>Previous</span><b>Compliance reports</b></a>
+        <a class="next" href="/docs/backup-restore/"><span>Next</span><b>Backup and restore</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#recorded-data">Recorded data</a></li><li class="lvl2"><a href="#signals">Signals</a></li><li class="lvl2"><a href="#interpretation">Interpretation</a></li><li class="lvl2"><a href="#console">Console</a></li><li class="lvl2"><a href="#cli-report">CLI report</a></li><li class="lvl2"><a href="#disable-the-baseline">Disable the baseline</a></li><li class="lvl2"><a href="#review-before-enabling-blocking">Review before enabling blocking</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

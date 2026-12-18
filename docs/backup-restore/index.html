@@ -1,0 +1,196 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup and restore — leafmark docs</title>
+  <meta name="description" content="Back up the database and rule files, restore an installation and verify that the restored instance works correctly.">
+  <link rel="canonical" href="https://leafmark.io/docs/backup-restore/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/" class="active" aria-current="page">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Backup and restore</h1>
+      <p class="docs-lede">Back up the database and rule files, restore an installation and verify that the restored instance works correctly.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#back-up-the-data-directory">Back up the data directory</a></li><li class="lvl2"><a href="#back-up-through-the-admin-api">Back up through the admin API</a></li><li class="lvl2"><a href="#archive-contents">Archive contents</a></li><li class="lvl2"><a href="#restore">Restore</a></li><li class="lvl2"><a href="#test-a-restore">Test a restore</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Back up the SQLite database and rule files before an upgrade or a move
+to another host. Both methods below use SQLite’s <code>VACUUM INTO</code> to take a
+snapshot while the instance is running.</p>
+<p>Use the command line if you have access to the data directory. For a
+container or a remote instance, use the <a href="#back-up-through-the-admin-api">admin API</a>.
+Choose a new file name for each backup and restrict access to the archive
+as you would for the live database.</p>
+<h2 id="back-up-the-data-directory">Back up the data directory</h2>
+<p>Run the command on the host that stores the instance data. Replace
+<code>/var/lib/leafmark</code> with the path configured by <code>-data-dir</code>.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark backup -data-dir /var/lib/leafmark -out backup.tar.gz
+</span></span></code></pre><h2 id="back-up-through-the-admin-api">Back up through the admin API</h2>
+<p>Use an operator API token and the private admin endpoint. leafmark records
+the download in the audit log. Run the download command from your workstation.
+The leafmark container has no shell or <code>tar</code> executable.</p>
+<p>For Kubernetes, forward the admin port in a separate terminal. Keep the
+command running until the download finishes.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark port-forward svc/leafmark-admin 8081:8081
+</span></span></code></pre><p>With the admin port available on loopback, run the following command.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl --fail --show-error -H <span class="s2">&#34;Authorization: Bearer </span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  http://127.0.0.1:8081/api/backup -o backup.tar.gz
+</span></span></code></pre><h2 id="archive-contents">Archive contents</h2>
+<ul>
+<li><code>manifest.json</code> records the software, rule set and schema versions, backup
+time and file checksums.</li>
+<li><code>leafmark.db</code> contains the database snapshot.</li>
+<li><code>tuning.conf</code>, <code>promoted.conf</code> and <code>advisor-export.conf</code> are included when present.</li>
+</ul>
+<p>Back up the licence file, TLS keys, <code>mtls/</code> directory, service configuration
+and any files outside the data directory separately.</p>
+<h2 id="restore">Restore</h2>
+<p>Restore the archive to an empty directory first. The command checks the
+file checksums and rejects a database schema newer than the installed
+binary supports.</p>
+<p><strong>Stop leafmark before replacing the active data directory.</strong> Retain a
+separate copy of the current data until you have verified the restore.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark restore -in backup.tar.gz -data-dir /var/lib/leafmark-restored
+</span></span></code></pre><p>The command leaves an existing <code>leafmark.db</code> untouched unless you specify
+<code>-force</code>. Check the destination before using this option.</p>
+<p>Before returning the instance to service, restore any separately backed-up
+files, check ownership and permissions, and confirm that the service points
+to the restored data directory.</p>
+<h2 id="test-a-restore">Test a restore</h2>
+<ol>
+<li>Restore the archive to an isolated directory.</li>
+<li>Confirm that the service account can read and write the restored files.</li>
+<li>Start a test instance with that data directory and separate data and admin
+ports. Keep it isolated from production traffic and external integrations.</li>
+<li>Compare accounts, rule files, promotion history and event counts with the
+source at the time of the backup.</li>
+</ol>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/baseline/"><span>Previous</span><b>Traffic baseline</b></a>
+        <a class="next" href="/docs/support/"><span>Next</span><b>Diagnostic support bundles</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#back-up-the-data-directory">Back up the data directory</a></li><li class="lvl2"><a href="#back-up-through-the-admin-api">Back up through the admin API</a></li><li class="lvl2"><a href="#archive-contents">Archive contents</a></li><li class="lvl2"><a href="#restore">Restore</a></li><li class="lvl2"><a href="#test-a-restore">Test a restore</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

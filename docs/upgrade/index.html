@@ -1,0 +1,222 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upgrades and rollback — leafmark docs</title>
+  <meta name="description" content="Upgrade an existing installation, verify that it works correctly and restore the previous version if necessary.">
+  <link rel="canonical" href="https://leafmark.io/docs/upgrade/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/" class="active" aria-current="page">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Installation and upgrades</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Installation and upgrades</p>
+      <h1>Upgrades and rollback</h1>
+      <p class="docs-lede">Upgrade an existing installation, verify that it works correctly and restore the previous version if necessary.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#before-you-upgrade">Before you upgrade</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#docker-compose">Docker Compose</a></li><li class="lvl2"><a href="#linux-vm">Linux VM</a></li><li class="lvl2"><a href="#verify-the-upgrade">Verify the upgrade</a></li><li class="lvl2"><a href="#roll-back">Roll back</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Schedule a maintenance window before you upgrade. In inline mode, requests
+routed through leafmark fail during the restart. In Advisor mode, log
+processing pauses while your existing WAF continues to handle requests.</p>
+<h2 id="before-you-upgrade">Before you upgrade</h2>
+<p>Check the <a href="/docs/security-maintenance/">security maintenance policy</a> when choosing a target version.</p>
+<ol>
+<li>Read the <a href="https://github.com/pipit-dev/leafmark-releases/releases">release notes</a>
+for changes to configuration settings and storage requirements.</li>
+<li>Record the current version, active mode and deployment settings. Keep a
+copy of the current configuration and access to the previous image or binary.</li>
+<li><a href="/docs/backup-restore/">Back up the database and rule files</a>. Confirm that
+you can restore the backup before proceeding.</li>
+<li><a href="/docs/verify/">Verify the new release</a>, then follow the procedure for your
+deployment method.</li>
+</ol>
+<p>The examples use release <code>v0.9.10</code>. Substitute your target version throughout.
+The image and Helm chart use <code>0.9.10</code> without the leading <code>v</code>.</p>
+<h2 id="kubernetes">Kubernetes</h2>
+<p>The example assumes the release and namespace are both named <code>leafmark</code>.
+Review your saved Helm values before reusing them. Confirm that the pod
+uses persistent storage. Replacing a pod that uses <code>emptyDir</code> deletes its
+local data.</p>
+<p>If you set <code>image.digest</code>, update it to the verified digest for the new
+release. The digest takes precedence over <code>image.tag</code>, including when you
+reuse saved values. The command below assumes no digest is set.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">helm upgrade leafmark oci://registry.leafmark.io/charts/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --namespace leafmark --version 0.9.10 --reuse-values <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set image.repository<span class="o">=</span>registry.leafmark.io/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set-string image.tag<span class="o">=</span>0.9.10 --wait
+</span></span><span class="line"><span class="cl">kubectl -n leafmark rollout status statefulset/leafmark
+</span></span></code></pre><p>Wait for the replacement pod to mount the existing volume and become ready.
+Then <a href="#verify-the-upgrade">verify the upgrade</a>.</p>
+<h2 id="docker-compose">Docker Compose</h2>
+<p>Open the original Compose project directory and edit the existing <code>.env</code>
+file. Set <code>LEAFMARK_VERSION=0.9.10</code>. If you use <code>LEAFMARK_IMAGE</code>, update its
+digest instead. It takes precedence over the version tag.</p>
+<p>For the Caddy overlay, include <code>-f compose.yaml -f compose.caddy.yaml</code>
+after <code>docker compose</code> in each command. If you loaded the target image
+from an <a href="/docs/install-offline/">offline archive</a>, skip the pull command.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose --env-file .env pull leafmark
+</span></span><span class="line"><span class="cl">docker compose --env-file .env up -d
+</span></span><span class="line"><span class="cl">docker compose ps
+</span></span></code></pre><p>Check that leafmark is running, then <a href="#verify-the-upgrade">verify the upgrade</a>.</p>
+<h2 id="linux-vm">Linux VM</h2>
+<p>Run these commands from the directory containing the verified binary.
+On ARM64, replace <code>leafmark-linux-amd64</code> with <code>leafmark-linux-arm64</code>.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">sudo systemctl stop leafmark
+</span></span><span class="line"><span class="cl">sudo install -m <span class="m">0755</span> leafmark-linux-amd64 /usr/local/bin/leafmark
+</span></span><span class="line"><span class="cl">sudo systemctl start leafmark
+</span></span><span class="line"><span class="cl">sudo systemctl status leafmark
+</span></span></code></pre><p>Check that systemd reports <code>active (running)</code> before continuing.</p>
+<h2 id="verify-the-upgrade">Verify the upgrade</h2>
+<ol>
+<li>Confirm that the running version matches the release you installed.</li>
+<li>Check that the private admin endpoint <code>GET /readyz</code> returns HTTP 200.</li>
+<li>Compare the active mode with the mode you recorded before the upgrade.
+A mode saved in the console takes precedence over the startup setting.</li>
+<li>In inline mode, request a known page through leafmark and check the
+response. In Advisor mode, confirm that a recent transaction from the
+source audit log appears in <strong>Traffic</strong>.</li>
+</ol>
+<h2 id="roll-back">Roll back</h2>
+<p>An older binary cannot open a database with an unsupported schema.
+Before a schema migration, leafmark copies the database to
+<code>leafmark.db.bak-&lt;version&gt;</code> and retains the two most recent copies.
+These copies do not include the rule files.</p>
+<p><strong>Restoring a backup discards changes made after that backup.</strong> Keep a
+separate copy of the current data before restoring an earlier version.</p>
+<ol>
+<li>Stop the instance before replacing any files.</li>
+<li>If the schema changed, <a href="/docs/backup-restore/#restore">restore the database and matching rule files</a>
+from the pre-upgrade backup.</li>
+<li>Restore the previous deployment configuration and image or binary.
+For Kubernetes, restore the matching chart version and values as well.</li>
+<li>Restart leafmark and repeat the <a href="#verify-the-upgrade">verification steps</a>
+using the previous version as the expected result.</li>
+</ol>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/install-offline/"><span>Previous</span><b>Offline installation</b></a>
+        <a class="next" href="/docs/advisor/"><span>Next</span><b>Advisor mode</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#before-you-upgrade">Before you upgrade</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#docker-compose">Docker Compose</a></li><li class="lvl2"><a href="#linux-vm">Linux VM</a></li><li class="lvl2"><a href="#verify-the-upgrade">Verify the upgrade</a></li><li class="lvl2"><a href="#roll-back">Roll back</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

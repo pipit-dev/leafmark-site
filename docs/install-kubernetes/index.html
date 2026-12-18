@@ -1,0 +1,248 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubernetes — leafmark docs</title>
+  <meta name="description" content="Install leafmark using Helm, configure persistent storage and route application traffic through the WAF.">
+  <link rel="canonical" href="https://leafmark.io/docs/install-kubernetes/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/" class="active" aria-current="page">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Installation and upgrades</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Installation and upgrades</p>
+      <h1>Kubernetes</h1>
+      <p class="docs-lede">Install leafmark using Helm, configure persistent storage and route application traffic through the WAF.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#prepare-the-namespace-and-licence">Prepare the namespace and licence</a></li><li class="lvl2"><a href="#install-the-chart">Install the chart</a></li><li class="lvl2"><a href="#first-run-setup">First-run setup</a></li><li class="lvl2"><a href="#route-application-traffic">Route application traffic</a></li><li class="lvl2"><a href="#persistence-and-restarts">Persistence and restarts</a></li><li class="lvl2"><a href="#high-availability-stateless-inline-workers">High availability (stateless inline workers)</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>The Helm chart deploys one leafmark pod in a StatefulSet. This guide covers
+inline mode and uses <code>leafmark</code> for both the Helm release and the namespace.</p>
+<p>Before you begin, make sure you have the following.</p>
+<ul>
+<li>Kubernetes 1.25 or later, Helm 3 and <code>kubectl</code> configured for your cluster</li>
+<li>A StorageClass or an existing persistent volume claim</li>
+<li>The DNS name and port of the Kubernetes Service for your application</li>
+</ul>
+<h2 id="prepare-the-namespace-and-licence">Prepare the namespace and licence</h2>
+<p>Create the namespace if it does not already exist.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl create namespace leafmark
+</span></span></code></pre><p>For a 30-day evaluation without a licence, skip the next command and omit
+<code>--set licence.existingSecret=leafmark-licence</code> when you install the chart.</p>
+<p>For a licensed installation, run this command from the directory containing
+<code>leafmark.lic</code>. It creates a Secret in the same namespace as the pod.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark create secret generic leafmark-licence <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --from-file<span class="o">=</span>leafmark.lic<span class="o">=</span>./leafmark.lic
+</span></span></code></pre><h2 id="install-the-chart">Install the chart</h2>
+<p>Replace <code>http://app.default.svc:8080</code> with your application’s Service URL.
+The example uses local port forwarding for the console. If you access the
+console over HTTPS, omit <code>--set admin.secureCookies=false</code> to retain the
+default value of <code>true</code>.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">helm install leafmark oci://registry.leafmark.io/charts/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --namespace leafmark --version 0.9.10 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set image.repository<span class="o">=</span>registry.leafmark.io/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set <span class="nv">upstream</span><span class="o">=</span>http://app.default.svc:8080 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set licence.existingSecret<span class="o">=</span>leafmark-licence <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set admin.secureCookies<span class="o">=</span><span class="nb">false</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --wait
+</span></span></code></pre><p>To install from a downloaded chart archive instead of the OCI registry,
+download <code>leafmark-0.9.10.tgz</code> from the
+<a href="https://github.com/pipit-dev/leafmark-releases/releases">releases page</a> or
+follow <a href="/docs/install-offline/#kubernetes">Offline installation</a>.</p>
+<h2 id="first-run-setup">First-run setup</h2>
+<ol>
+<li>
+<p>Retrieve the setup token. If you configured <code>admin.setupToken.existingSecret</code>,
+use the <code>setup-token</code> value from that Secret. Otherwise, read the generated
+token from the pod log.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark logs statefulset/leafmark <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre></li>
+<li>
+<p>Forward the admin port to your workstation. Leave the command running
+while you use the console.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark port-forward svc/leafmark-admin 8081:8081
+</span></span></code></pre></li>
+<li>
+<p>Open <a href="http://127.0.0.1:8081/setup">http://127.0.0.1:8081/setup</a> and create the first operator account.</p>
+</li>
+<li>
+<p>In a second terminal, forward the application traffic port.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark port-forward svc/leafmark-data 8080:8080
+</span></span></code></pre></li>
+<li>
+<p>In another terminal, <a href="/docs/getting-started/#3-verify-the-installation">verify the application response</a>
+through the forwarded port. A new installation starts in <strong>Observe</strong> mode.</p>
+</li>
+</ol>
+<h2 id="route-application-traffic">Route application traffic</h2>
+<ol>
+<li>Configure your Ingress to forward requests to <code>leafmark-data</code> on port
+<code>8080</code>. To create an Ingress through the chart, set <code>ingress.enabled=true</code>
+and configure <code>ingress.hosts</code>. Keep <code>leafmark-admin</code> private.</li>
+<li>Set <code>trustedProxies</code> to the addresses of the proxies that connect to the
+pod. <a href="/docs/client-ip/">Verify the client IP address</a> recorded by leafmark.</li>
+<li>Check that the application responds through its public URL. Review
+traffic before <a href="/docs/getting-started/#enable-blocking">enabling blocking</a>.</li>
+</ol>
+<h2 id="persistence-and-restarts">Persistence and restarts</h2>
+<p>Keep <code>persistence.enabled=true</code> to retain the database and rules across pod
+replacements. To use an existing claim, set <code>persistence.existingClaim</code> to
+its name. With persistence disabled, the pod uses <code>emptyDir</code> and loses the
+instance data when Kubernetes deletes the pod.</p>
+<p>Keep the StatefulSet at one replica. Only one instance can write to the
+SQLite database. In single-node inline mode (<code>workers.enabled=false</code>), the
+chart disables the StatefulSet PodDisruptionBudget by default so a node drain
+can evict the pod, and requests fail while the pod restarts.</p>
+<h2 id="high-availability-stateless-inline-workers">High availability (stateless inline workers)</h2>
+<p>To eliminate single-pod downtime during upgrades, node drains or console
+restarts—while still keeping SQLite with zero external database—enable
+stateless worker replicas:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">helm install leafmark oci://registry.leafmark.io/charts/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --namespace leafmark --version 0.9.10 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set image.repository<span class="o">=</span>registry.leafmark.io/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set <span class="nv">upstream</span><span class="o">=</span>http://app.default.svc:8080 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set workers.enabled<span class="o">=</span><span class="nb">true</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set workers.replicas<span class="o">=</span><span class="m">2</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --wait
+</span></span></code></pre><p>When <code>workers.enabled=true</code>:</p>
+<ul>
+<li>The StatefulSet runs in <code>-role=console</code> with the SQLite PVC and serves the
+admin UI (<code>leafmark-admin:8081</code>) plus worker sync/ingest endpoints.</li>
+<li>A stateless <code>Deployment</code> (<code>&lt;release&gt;-worker</code>) runs <code>workers.replicas</code> pods in
+<code>-role=worker</code> with pod anti-affinity and a <code>PodDisruptionBudget</code>
+(<code>minAvailable: 1</code>).</li>
+<li>The <code>leafmark-data</code> Service routes <code>:8080</code> traffic exclusively to the
+stateless worker pods.</li>
+<li>Workers pull versioned rules and observe/block mode from the console every 5
+seconds, keep a local last-known-good cache, and ship captures back
+asynchronously. Restarting the console has zero impact on live traffic.</li>
+</ul>
+<p>Check connected replicas and their rule sync status at <code>GET /api/workers</code> on
+the console. See <a href="/docs/availability/">Availability and recovery</a>.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/install-compose/"><span>Previous</span><b>Docker Compose</b></a>
+        <a class="next" href="/docs/install-vm/"><span>Next</span><b>Linux virtual machine or server</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#prepare-the-namespace-and-licence">Prepare the namespace and licence</a></li><li class="lvl2"><a href="#install-the-chart">Install the chart</a></li><li class="lvl2"><a href="#first-run-setup">First-run setup</a></li><li class="lvl2"><a href="#route-application-traffic">Route application traffic</a></li><li class="lvl2"><a href="#persistence-and-restarts">Persistence and restarts</a></li><li class="lvl2"><a href="#high-availability-stateless-inline-workers">High availability (stateless inline workers)</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

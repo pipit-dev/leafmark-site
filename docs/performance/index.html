@@ -1,0 +1,240 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Performance and latency — leafmark docs</title>
+  <meta name="description" content="Review baseline inline latency measurements, hot-path resource bounds and how to benchmark leafmark on your own hardware.">
+  <link rel="canonical" href="https://leafmark.io/docs/performance/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/" class="active" aria-current="page">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Reference</p>
+      <h1>Performance and latency</h1>
+      <p class="docs-lede">Review baseline inline latency measurements, hot-path resource bounds and how to benchmark leafmark on your own hardware.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#baseline-inline-latency">Baseline inline latency</a></li><li class="lvl3"><a href="#test-conditions">Test conditions</a></li><li class="lvl2"><a href="#hot-path-architecture-guarantees">Hot-path architecture guarantees</a></li><li class="lvl2"><a href="#reproduce-on-your-own-hardware">Reproduce on your own hardware</a></li><li class="lvl2"><a href="#historical-preview-limits">Historical preview limits</a></li><li class="lvl2"><a href="#monitoring-latency-in-production">Monitoring latency in production</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>This page describes the latency overhead of leafmark in inline mode, the
+controls that bound CPU and memory under load, and how to benchmark leafmark on
+your own hardware.</p>
+<p>In <strong>Advisor mode</strong>, leafmark reads audit logs out of band and adds <strong>0 ms</strong> to
+live request handling.</p>
+<h2 id="baseline-inline-latency">Baseline inline latency</h2>
+<p>In our baseline test at OWASP Core Rule Set (CRS) paranoia level 1, inline
+inspection added <strong>2.1 ms</strong> to median response time:</p>
+<table>
+<thead>
+<tr>
+<th>Request path</th>
+<th>Median (p50)</th>
+<th>p95</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct to the application</td>
+<td>0.2 ms</td>
+<td>0.4 ms</td>
+<td>0.8 ms</td>
+</tr>
+<tr>
+<td>Through leafmark</td>
+<td>2.3 ms</td>
+<td>3.6 ms</td>
+<td>4.3 ms</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-conditions">Test conditions</h3>
+<ul>
+<li><strong>Workload:</strong> 500 sequential GET requests (<code>c=1</code>) over a persistent HTTP/1.1
+connection to a local echo upstream to isolate per-request CRS inspection
+overhead.</li>
+<li><strong>Host:</strong> 2 virtual CPUs, request capture enabled, CRS paranoia level 1,
+response header inspection enabled (response body inspection off).</li>
+</ul>
+<p>Actual latency depends on your hardware, concurrency, CRS paranoia level and
+the size of inspected form or JSON bodies.</p>
+<h2 id="hot-path-architecture-guarantees">Hot-path architecture guarantees</h2>
+<ul>
+<li><strong>Language model off the hot path.</strong> Model analysis runs asynchronously.
+Neither allowed nor blocked requests wait on model latency, rate limits or
+provider availability.</li>
+<li><strong>Response inspection.</strong> Response headers (Coraza phase 3) are inspected by
+default. Response body inspection (phase 4) is off by default and opt-in via
+<code>-response-body-limit</code> for small text-like responses of known length.
+Streaming and binary responses pass through unchanged.</li>
+<li><strong>Bounded body inspection.</strong> Form and JSON bodies are inspected up to
+<code>-inspect-body-limit</code> (default 64 KiB; larger payloads return HTTP 413).
+Concurrent body inspections are capped by <code>-inspect-concurrency</code> (default:
+CPU count); excess requests wait up to <code>-inspect-wait</code> (default 200 ms) and
+then receive HTTP 503 with <code>Retry-After</code> rather than exhausting host CPU.
+Multipart inspection is off by default (<code>-inspect-multipart=false</code>).</li>
+<li><strong>Asynchronous storage.</strong> Captures are queued and committed to SQLite in
+batches off the request path. If the queue fills during a flood, new captures
+are dropped and counted (<code>leafmark_events_dropped_total</code>) so a database stall
+never delays live requests.</li>
+<li><strong>Horizontal scaling.</strong> To scale inspection CPU beyond a single host or avoid
+single-node restarts, run two or more stateless inline worker replicas
+(<code>-role=worker</code>) behind your load balancer or Kubernetes Service. See
+<a href="/docs/availability/">Availability and recovery</a>.</li>
+</ul>
+<h2 id="reproduce-on-your-own-hardware">Reproduce on your own hardware</h2>
+<p>Measure direct upstream latency and latency through leafmark from the same host
+or VPC so the delta isolates WAF overhead rather than external network jitter.
+Any standard HTTP load generator that supports keep-alive connections (such as
+<code>hey</code>, <code>wrk</code> or <code>vegeta</code>) works:</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="c1"># Direct to upstream (baseline)</span>
+</span></span><span class="line"><span class="cl">hey -n <span class="m">3000</span> -c <span class="m">50</span> http://127.0.0.1:9090/
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Through leafmark</span>
+</span></span><span class="line"><span class="cl">hey -n <span class="m">3000</span> -c <span class="m">50</span> http://127.0.0.1:8080/
+</span></span></code></pre><p>To measure inspected POST body overhead (for example 4 KiB form payloads), add
+<code>-m POST -T application/x-www-form-urlencoded -d ...</code> against both endpoints.
+Customers with source-review access can also run the bundled benchmark helper
+(<code>scripts/bench.sh</code> and <code>tools/bench</code>).</p>
+<h2 id="historical-preview-limits">Historical preview limits</h2>
+<p>One preview can run at a time. Each run builds two Coraza engines and
+reads up to 10,000 retained records in batches of 100. The worker checks
+for cancellation between requests and has a two-minute deadline.</p>
+<p>The worker shares CPU and memory with the proxy. Test with representative
+traffic in staging and compare request latency, capture drops and database
+write times before enabling previews in production.</p>
+<h2 id="monitoring-latency-in-production">Monitoring latency in production</h2>
+<ul>
+<li><strong>Dashboard:</strong> The Traffic view displays rolling <strong>P95 latency</strong> (end-to-end
+through leafmark) alongside <strong>WAF P95</strong> (time spent inside Coraza inspection
+only), so you can separate WAF overhead from upstream slowness.</li>
+<li><strong>Prometheus:</strong> Scrape <code>/metrics</code> on the admin port (<code>:8081</code>) on single-node
+instances or stateless workers for request, block and latency telemetry.</li>
+</ul>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/detection-evidence/"><span>Previous</span><b>Detection test results</b></a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#baseline-inline-latency">Baseline inline latency</a></li><li class="lvl3"><a href="#test-conditions">Test conditions</a></li><li class="lvl2"><a href="#hot-path-architecture-guarantees">Hot-path architecture guarantees</a></li><li class="lvl2"><a href="#reproduce-on-your-own-hardware">Reproduce on your own hardware</a></li><li class="lvl2"><a href="#historical-preview-limits">Historical preview limits</a></li><li class="lvl2"><a href="#monitoring-latency-in-production">Monitoring latency in production</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

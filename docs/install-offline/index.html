@@ -1,0 +1,200 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline installation — leafmark docs</title>
+  <meta name="description" content="Install leafmark using the offline archive in environments without access to a container registry.">
+  <link rel="canonical" href="https://leafmark.io/docs/install-offline/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/" class="active" aria-current="page">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Installation and upgrades</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Installation and upgrades</p>
+      <h1>Offline installation</h1>
+      <p class="docs-lede">Install leafmark using the offline archive in environments without access to a container registry.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#prepare-the-archive">Prepare the archive</a></li><li class="lvl2"><a href="#docker-compose">Docker Compose</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#linux-vm">Linux VM</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Use the offline archive to install leafmark without access to the public
+container registry. It includes the Linux binaries, container images,
+Helm chart, deployment files and the local demo stacks under <code>examples/</code>. The
+archive also contains copies of this guide (<code>INSTALL-OFFLINE.md</code>) and the
+verification procedure (<code>VERIFY.md</code>).</p>
+<h2 id="prepare-the-archive">Prepare the archive</h2>
+<ol>
+<li>On a connected host, <a href="/docs/verify/#offline-archive">verify the archive</a>
+before transferring it to the destination.</li>
+<li>On the destination host, extract the archive into an empty directory.
+Run the following commands from the directory containing the archive.</li>
+</ol>
+<pre class="chroma"><code><span class="line"><span class="cl">mkdir offline-v0.9.10
+</span></span><span class="line"><span class="cl">tar -xzf leafmark-v0.9.10-offline.tar.gz -C offline-v0.9.10
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> offline-v0.9.10
+</span></span><span class="line"><span class="cl">sha256sum -c SHA256SUMS
+</span></span></code></pre><p>Check that every file passes verification before continuing. Choose one
+installation method below. The examples use release <code>v0.9.10</code> on AMD64.
+For ARM64, use the corresponding <code>arm64</code> image or binary.</p>
+<h2 id="docker-compose">Docker Compose</h2>
+<p>Load the image for the Docker host’s architecture.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker load -i images/leafmark-v0.9.10-amd64.tar
+</span></span></code></pre><p>If Docker prints an image ID without a tag, set <code>IMAGE_ID</code> to that ID,
+including its <code>sha256:</code> prefix. Assign the tag expected by Compose.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker tag <span class="s2">&#34;</span><span class="nv">$IMAGE_ID</span><span class="s2">&#34;</span> registry.leafmark.io/leafmark:0.9.10
+</span></span></code></pre><p>Follow the <a href="/docs/install-compose/">Docker Compose guide</a> from the extracted
+directory. Set <code>LEAFMARK_VERSION=0.9.10</code> and leave <code>LEAFMARK_IMAGE</code> unset
+to use the local tag. If you use the Caddy overlay, transfer and load
+<code>caddy:2</code> separately. The archive does not include it.</p>
+<h2 id="kubernetes">Kubernetes</h2>
+<p>On a host with access to your internal registry, load and tag the image
+as described under <a href="#docker-compose">Docker Compose</a>. Set <code>REGISTRY</code> to
+the registry host name and optional project path, without a URL scheme.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker tag registry.leafmark.io/leafmark:0.9.10 <span class="s2">&#34;</span><span class="nv">$REGISTRY</span><span class="s2">/leafmark:0.9.10&#34;</span>
+</span></span><span class="line"><span class="cl">docker push <span class="s2">&#34;</span><span class="nv">$REGISTRY</span><span class="s2">/leafmark:0.9.10&#34;</span>
+</span></span></code></pre><p>The example publishes a single architecture. If the pod can run on both
+AMD64 and ARM64 nodes, publish a multi-architecture image or restrict
+scheduling to nodes that match the image.</p>
+<p>Install the chart from the extracted directory. Replace the upstream URL
+with your application’s Service URL. The example uses local port forwarding
+and starts a 30-day evaluation.</p>
+<p>For a licensed installation, <a href="/docs/install-kubernetes/#prepare-the-namespace-and-licence">create the namespace and licence Secret</a>
+first and add <code>--set licence.existingSecret=leafmark-licence</code> to the command.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">helm install leafmark ./chart/leafmark-0.9.10.tgz <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --namespace leafmark --create-namespace <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set <span class="nv">upstream</span><span class="o">=</span>http://app.default.svc:8080 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set image.repository<span class="o">=</span><span class="s2">&#34;</span><span class="nv">$REGISTRY</span><span class="s2">/leafmark&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set-string image.tag<span class="o">=</span>0.9.10 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --set admin.secureCookies<span class="o">=</span><span class="nb">false</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --wait
+</span></span></code></pre><p>Continue with <a href="/docs/install-kubernetes/#first-run-setup">Kubernetes first-run setup</a>.</p>
+<h2 id="linux-vm">Linux VM</h2>
+<p>Select <code>bin/leafmark-linux-amd64</code> or <code>bin/leafmark-linux-arm64</code> for your host.
+Use the service files in <code>deploy/selfhosted/systemd/</code> and follow the
+<a href="/docs/install-vm/">Linux installation guide</a>.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/install-vm/"><span>Previous</span><b>Linux virtual machine or server</b></a>
+        <a class="next" href="/docs/upgrade/"><span>Next</span><b>Upgrades and rollback</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#prepare-the-archive">Prepare the archive</a></li><li class="lvl2"><a href="#docker-compose">Docker Compose</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#linux-vm">Linux VM</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

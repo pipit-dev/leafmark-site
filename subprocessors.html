@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subprocessors — leafmark.io</title>
+  <meta name="description" content="Service providers for the leafmark website, licence portal and email.">
+  <link rel="canonical" href="https://leafmark.io/subprocessors.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Subprocessors</p>
+    <h1>Subprocessors and service providers</h1>
+    <p class="lede">We use the following services to operate the website, process licence requests and send email. You host the WAF and its console, including during the free evaluation and the guided pilot.</p>
+
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th scope="col">Provider</th><th scope="col">Purpose</th><th scope="col">Location</th><th scope="col">Data</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hetzner Online GmbH</th><td>Licence portal and request form</td><td>Germany</td><td>Form submissions, licence records and service logs</td></tr>
+          <tr><th scope="row">Resend</th><td>Licence delivery, installation instructions and notifications</td><td>United States</td><td>Email addresses, messages and attachments</td></tr>
+          <tr><th scope="row">Cloudflare</th><td>DNS, website delivery and Turnstile checks on the licence form</td><td>Global</td><td>DNS queries, connection details and verification signals</td></tr>
+          <tr><th scope="row">GitHub</th><td>Website, documentation, releases and container images</td><td>United States</td><td>Website and download requests, source code and build artefacts</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Services you configure</h2>
+    <p>You choose the model provider, mail server, identity provider and webhook destinations for your installation. See <a href="security.html">Security and data handling</a> for details of the data these services can receive.</p>
+
+    <h2>Changes</h2>
+    <p>If we add a subprocessor that handles request data, we will update this page and tell customers by email before it starts.</p>
+    <p class="fine">Last updated: December 2026.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

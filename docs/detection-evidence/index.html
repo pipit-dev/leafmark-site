@@ -1,0 +1,638 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detection test results — leafmark docs</title>
+  <meta name="description" content="Review OWASP Core Rule Set regression tests, GoTestWAF results and the limitations of the test coverage.">
+  <link rel="canonical" href="https://leafmark.io/docs/detection-evidence/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/" class="active" aria-current="page">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Reference</p>
+      <h1>Detection test results</h1>
+      <p class="docs-lede">Review OWASP Core Rule Set regression tests, GoTestWAF results and the limitations of the test coverage.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#scope">Scope</a></li><li class="lvl2"><a href="#what-runs">What runs</a></li><li class="lvl2"><a href="#crs-regression">CRS regression</a></li><li class="lvl3"><a href="#summary">Summary</a></li><li class="lvl3"><a href="#by-category">By category</a></li><li class="lvl3"><a href="#known-misses">Known misses</a></li><li class="lvl3"><a href="#known-false-positives">Known false positives</a></li><li class="lvl2"><a href="#gotestwaf">GoTestWAF</a></li><li class="lvl3"><a href="#owasp-test-set">OWASP test set</a></li><li class="lvl3"><a href="#multipart-inspection">Multipart inspection</a></li><li class="lvl3"><a href="#false-positives">False positives</a></li><li class="lvl3"><a href="#how-to-read-the-results">How to read the results</a></li><li class="lvl2"><a href="#test-your-own-traffic">Test your own traffic</a></li><li class="lvl2"><a href="#external-penetration-test">External penetration test</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><!-- BEGIN GENERATED: comparison -->
+<p><strong>With the <code>rest-api</code> and <code>graphql</code> tuning packs enabled, leafmark blocked 0 of 60 legitimate requests.</strong> The default configuration blocked 7 of the same 60 requests.</p>
+<p>We ran the same 100 requests through both configurations. These figures apply to this test set. Your application may see different results.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th style="text-align:right">Legitimate requests blocked</th>
+<th style="text-align:right">Malicious requests blocked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rest-api</code> and <code>graphql</code> packs</td>
+<td style="text-align:right">0/60 (0.0%)</td>
+<td style="text-align:right">36/40 (90.0%)</td>
+</tr>
+<tr>
+<td>Default CRS</td>
+<td style="text-align:right">7/60 (11.7%)</td>
+<td style="text-align:right">36/40 (90.0%)</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED: comparison -->
+<p>Both packs are <a href="/docs/tuning-packs/">classified as high risk</a>. The REST pack
+changes the HTTP method policy across the application. The GraphQL pack
+changes how requests to <code>/graphql</code> are inspected. Review their scope
+before deciding whether either pack suits your application.</p>
+<!-- BEGIN GENERATED: metadata -->
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GoTestWAF report date</td>
+<td>2026-12-13</td>
+</tr>
+<tr>
+<td>CRS</td>
+<td>4.31.0</td>
+</tr>
+<tr>
+<td>GoTestWAF image</td>
+<td><code>sha256:ff7184da90029a98c87bfdbadcee544c979b999593175d17b2d38f642ee29977</code></td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED: metadata -->
+<h2 id="scope">Scope</h2>
+<p>These results apply to request inspection in inline mode. In Advisor mode,
+your existing WAF handles live requests. Advisor analyses its audit records.</p>
+<p>The tests do not assess application authentication, authorisation, business
+logic, malware scanning or denial-of-service protection.</p>
+<h2 id="what-runs">What runs</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What the results describe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#crs-regression">CRS regression</a></td>
+<td>How the embedded OWASP Core Rule Set (CRS) classifies a fixed collection of malicious and legitimate requests</td>
+</tr>
+<tr>
+<td><a href="#gotestwaf">GoTestWAF</a></td>
+<td>How a local inline instance handles a separate collection of requests under the configurations shown below</td>
+</tr>
+</tbody>
+</table>
+<p>Neither test is an independent assessment. See <a href="#external-penetration-test">External penetration test</a>
+for the status of the planned review.</p>
+<h2 id="crs-regression">CRS regression</h2>
+<h3 id="summary">Summary</h3>
+<p>The comparison at the top of this page uses hand-written requests.
+The legitimate cases include account changes, order updates, GraphQL
+operations, international addresses, searches and form submissions.
+The same cases run with and without the packs. The category breakdown
+and individual cases below describe the default configuration.</p>
+<p>To reproduce the comparison from the source repository, run
+<code>go run ./tools/detectiondoc</code>. To check the default configuration,
+run <code>go test ./internal/eval -run TestCRSRegression -v</code>.</p>
+<p>The regression test fails if detection falls below 85%, false positives
+exceed 15%, a category misses its minimum or the list of known misses
+or false positives changes.</p>
+<p>The corpus includes multipart payloads. The WAF engine detects them when the
+body is supplied, but the inline proxy forwards multipart bodies without
+inspection unless <code>-inspect-multipart</code> is enabled. The proxy integration test
+covers both configurations.</p>
+<!-- BEGIN GENERATED: eval -->
+<h3 id="by-category">By category</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th style="text-align:right">Detected</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>java</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>lfi</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">75.0%</td>
+</tr>
+<tr>
+<td>log4shell</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>node</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>php</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>rce</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">83.3%</td>
+</tr>
+<tr>
+<td>scanner</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>sqli</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>ssrf</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>xss</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>xxe</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="known-misses">Known misses</h3>
+<table>
+<thead>
+<tr>
+<th>Known miss</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rce-backticks</code></td>
+<td>CRS does not flag a bare backtick command payload</td>
+</tr>
+<tr>
+<td><code>rfi-http</code></td>
+<td>CRS does not flag a simple http:// include passed as a parameter</td>
+</tr>
+<tr>
+<td><code>xxe</code></td>
+<td>stock CRS does not block this XXE shape</td>
+</tr>
+<tr>
+<td><code>xxe-parameter</code></td>
+<td>stock CRS does not block this parameter-entity XXE shape</td>
+</tr>
+</tbody>
+</table>
+<h3 id="known-false-positives">Known false positives</h3>
+<table>
+<thead>
+<tr>
+<th>Known false positive</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calendar-cancel</code></td>
+<td>The default method policy blocks DELETE.</td>
+</tr>
+<tr>
+<td><code>graphql-query</code></td>
+<td>CRS flags a legitimate GraphQL query.</td>
+</tr>
+<tr>
+<td><code>order-address</code></td>
+<td>The default method policy blocks PUT.</td>
+</tr>
+<tr>
+<td><code>profile-delete</code></td>
+<td>The default method policy blocks DELETE.</td>
+</tr>
+<tr>
+<td><code>profile-json</code></td>
+<td>The default method policy blocks PUT.</td>
+</tr>
+<tr>
+<td><code>profile-patch</code></td>
+<td>The default method policy blocks PATCH.</td>
+</tr>
+<tr>
+<td><code>ticket-priority</code></td>
+<td>The default method policy blocks PATCH.</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED: eval -->
+<h2 id="gotestwaf">GoTestWAF</h2>
+<p><a href="https://github.com/wallarm/gotestwaf">GoTestWAF</a> is an external attack
+simulation with a much wider set of encoders and transport locations than the
+built-in corpus. It is an adversarial measurement, not a claim about ordinary
+traffic.</p>
+<p>The results below were recorded against a local leafmark instance in block mode
+using GoTestWAF’s <code>owasp</code> and <code>false-pos</code> test sets, both with default settings
+and with <code>-inspect-multipart</code> enabled. You can run the same suite against your
+own staging instance:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker run --rm --network host wallarm/gotestwaf <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --url http://127.0.0.1:8080 --testSet owasp --noEmailReport
+</span></span></code></pre><p>Customers with source-review access can also run the automated harness in
+<code>scripts/gotestwaf.sh</code>.</p>
+<!-- BEGIN GENERATED: gotestwaf -->
+<h3 id="owasp-test-set">OWASP test set</h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True-positive score</td>
+<td>136/502 = 27.1%</td>
+</tr>
+<tr>
+<td>Bypassed</td>
+<td>366/502 = 72.9%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th style="text-align:right">Blocked</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML form</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">113</td>
+<td style="text-align:right">36.3%</td>
+</tr>
+<tr>
+<td>Multipart form</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">113</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+<tr>
+<td>Request header</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+<tr>
+<td>JSON body</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">28.2%</td>
+</tr>
+<tr>
+<td>URL parameter</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">113</td>
+<td style="text-align:right">36.3%</td>
+</tr>
+<tr>
+<td>URL path</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">106</td>
+<td style="text-align:right">40.6%</td>
+</tr>
+<tr>
+<td>XML body</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th style="text-align:right">Blocked</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base64Flat</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+<tr>
+<td>Plain</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">40.0%</td>
+</tr>
+<tr>
+<td>URL-encoded</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">247</td>
+<td style="text-align:right">51.8%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="multipart-inspection">Multipart inspection</h3>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th style="text-align:right">True-positive score</th>
+<th style="text-align:right">Multipart blocked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td style="text-align:right">27.1%</td>
+<td style="text-align:right">0/113 = 0.0%</td>
+</tr>
+<tr>
+<td>Inspect multipart</td>
+<td style="text-align:right">34.7%</td>
+<td style="text-align:right">38/113 = 33.6%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="false-positives">False positives</h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True-negative score, default</td>
+<td>131/141 = 92.9%</td>
+</tr>
+<tr>
+<td>True-negative score, multipart inspection</td>
+<td>128/141 = 90.8%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th style="text-align:right">Passed</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML form</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">89.4%</td>
+</tr>
+<tr>
+<td>Multipart form</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">100.0%</td>
+</tr>
+<tr>
+<td>URL parameter</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">89.4%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th style="text-align:right">Passed</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL-encoded</td>
+<td style="text-align:right">131</td>
+<td style="text-align:right">141</td>
+<td style="text-align:right">92.9%</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED: gotestwaf -->
+<h3 id="how-to-read-the-results">How to read the results</h3>
+<ul>
+<li>The OWASP score is dominated by Base64Flat and multipart/XML cases. Read the
+transmission and encoding tables rather than the single aggregate percentage.</li>
+<li><strong>Base64Flat.</strong> The inline path does not decode arbitrary base64 fields. An
+encoded payload can pass unless the application decodes it into a field the
+WAF inspects.</li>
+<li><strong>Multipart forms.</strong> The proxy forwards multipart bodies without inspection
+by default. <code>-inspect-multipart</code> enables parsing up to the body limit; it
+raised the true-positive score and lowered the false-positive pass rate in our
+run. Measure it against your own uploads before enabling it.</li>
+<li><strong>XML bodies.</strong> The stock CRS rules at this paranoia level do not cover the
+tested XXE shapes. Adding the XML body processor did not change the result.</li>
+<li><strong>Headers.</strong> The stock rules cover common attack headers, not every custom
+header.</li>
+<li><strong>Paranoia.</strong> <code>-paranoia 2</code> or <code>3</code> enables more CRS rules. In our GoTestWAF
+run, paranoia level 2 did not change the score because most bypasses were
+encoder or transport cases. Test it against your own traffic in observe mode.</li>
+<li><strong>False positives.</strong> The false-positive set is the counterweight. A WAF that
+blocks everything would look good on true positives but fail here.</li>
+</ul>
+<h2 id="test-your-own-traffic">Test your own traffic</h2>
+<ul>
+<li><strong>Observe mode with real traffic:</strong> Start leafmark in <code>observe</code> mode in front
+of a staging or production application, inspect matched requests in the
+<strong>Why?</strong> panel and validate candidate exclusions with built-in replay before
+switching to <code>block</code> mode.</li>
+<li><strong>External attack simulation:</strong> Run
+<a href="https://github.com/wallarm/gotestwaf">GoTestWAF</a> (<code>--testSet owasp</code> and
+<code>--testSet false-pos</code>) against a staging leafmark instance to test your
+chosen paranoia level, <code>-inspect-multipart</code> setting and tuning packs.</li>
+<li><strong>Source-review corpus runner:</strong> Customers with source-review access can also
+replay or extend the built-in corpus with <code>go run ./cmd/leafmark-eval</code> and
+run <code>scripts/gotestwaf.sh</code>.</li>
+</ul>
+<h2 id="external-penetration-test">External penetration test</h2>
+<p>An independent penetration test of inline and Advisor mode has not yet
+taken place. The results above come from the project’s own automated tests.</p>
+<p>The planned assessment covers inline request processing, the admin console
+and API, Advisor ingestion and licence handling. Social engineering,
+denial-of-service testing and third-party providers are outside its scope.
+We plan to publish the assessment date and a summary of the findings here
+when the review is complete.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/models/"><span>Previous</span><b>Language model configuration</b></a>
+        <a class="next" href="/docs/performance/"><span>Next</span><b>Performance and latency</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#scope">Scope</a></li><li class="lvl2"><a href="#what-runs">What runs</a></li><li class="lvl2"><a href="#crs-regression">CRS regression</a></li><li class="lvl3"><a href="#summary">Summary</a></li><li class="lvl3"><a href="#by-category">By category</a></li><li class="lvl3"><a href="#known-misses">Known misses</a></li><li class="lvl3"><a href="#known-false-positives">Known false positives</a></li><li class="lvl2"><a href="#gotestwaf">GoTestWAF</a></li><li class="lvl3"><a href="#owasp-test-set">OWASP test set</a></li><li class="lvl3"><a href="#multipart-inspection">Multipart inspection</a></li><li class="lvl3"><a href="#false-positives">False positives</a></li><li class="lvl3"><a href="#how-to-read-the-results">How to read the results</a></li><li class="lvl2"><a href="#test-your-own-traffic">Test your own traffic</a></li><li class="lvl2"><a href="#external-penetration-test">External penetration test</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security — leafmark.io</title>
+  <meta name="description" content="Storage, access controls and optional data transfers for self-hosted leafmark installations.">
+  <link rel="canonical" href="https://leafmark.io/security.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Security and data</p>
+    <h1>Security and data handling</h1>
+    <p class="lede">You run leafmark on your infrastructure during evaluation and production. Advisor reads records from your WAF. Inline mode handles application traffic directly.</p>
+
+    <h2>What leafmark stores</h2>
+    <p>The console uses a SQLite database and local rule files. In Advisor mode, the available details depend on your audit log.</p>
+    <ul>
+      <li>Request details can include the method, path, query string, client IP, WAF verdict and headers. Stored headers may contain cookies or authorisation credentials.</li>
+      <li>Captured request bodies can include up to 4 KiB of content.</li>
+      <li>Model analyses, the audit log, user accounts and settings.</li>
+      <li>Promoted rules and tuning files.</li>
+    </ul>
+    <p>By default, inline mode records flagged requests. Advisor processes the records you supply. Restrict access to the database and backups. You can set retention limits and delete captured events in the console.</p>
+
+    <h2>What leaves your network</h2>
+    <ul>
+      <li>The instance verifies the licence offline and sends no telemetry to us.</li>
+      <li>If you enable model analysis, the configured provider receives a request summary.</li>
+      <li>Invitation emails, password resets and webhook alerts go to the services you configure.</li>
+      <li>If you enable single sign-on, your identity provider handles authentication.</li>
+    </ul>
+
+    <h2>Model analysis</h2>
+    <p>Model analysis is off by default. When enabled, it sends a request summary to your chosen model. leafmark removes cookie and authorisation headers and redacts recognised sensitive fields. Summaries can still contain personal or confidential information.</p>
+    <p>With a local model, the summary stays inside your network. With a hosted provider, it goes to the provider you chose, under your agreement with them. Start leafmark with <code>-no-llm</code> to prevent operators from enabling analysis in the console.</p>
+    <p>Treat model suggestions as untrusted. Review the validation results before deploying an exclusion. Advisor only exports changes. Automatic promotion is an optional inline feature.</p>
+
+    <h2>TLS and keys</h2>
+    <p>Behind your ingress or load balancer, your existing certificates keep working and leafmark never holds the private key. If leafmark terminates TLS itself, it reads a certificate and key that you supply. To stop requests from skipping the WAF, let your app accept traffic only from leafmark, or require the client certificate leafmark can present.</p>
+
+    <h2>Console access</h2>
+    <p>The console and API listen on a separate port, which you keep off the public internet. Operators sign in with local accounts, whose passwords are hashed with Argon2id, or through your identity provider using OpenID Connect (OIDC). There are operator and viewer roles, login throttling, and an audit log of every change.</p>
+
+    <h2>The container</h2>
+    <p>The image contains a single static binary. It runs as a non-root user and works with a read-only root filesystem and all Linux capabilities dropped.</p>
+
+    <h2>Production checklist</h2>
+    <ul>
+      <li><a href="/docs/production-hardening/">Prepare a production deployment</a> in Advisor or inline mode.</li>
+      <li><a href="/docs/access-control/">Compare viewer and operator permissions</a> before assigning roles.</li>
+      <li><a href="/docs/data-protection/">Check what leafmark stores and shares</a>.</li>
+    </ul>
+
+    <h2>Releases</h2>
+    <p>We provide security fixes for the latest stable release only. See <a href="/docs/security-maintenance/">how to request support for an older version</a>.</p>
+    <p>Select your version in the <a href="https://github.com/pipit-dev/leafmark-releases/releases">release archive</a> to download the software bill of materials (SBOM) and build provenance. Follow the <a href="/docs/verify/#release-files-and-evidence">verification guide</a> to check signatures and checksums.</p>
+    <p>We scan and sign release images. Customers can request access to the source code.</p>
+
+    <h2>Pilots and support</h2>
+    <p>For a guided pilot, your team runs the instance and decides which records to share during reviews. Inspect any <a href="/docs/support/">diagnostic archive</a> before sending it to support.</p>
+    <p>See <a href="privacy.html">Privacy</a> for the information collected when you request a licence. For a data processing agreement, contact <a href="mailto:hello@leafmark.io">hello@leafmark.io</a>.</p>
+
+    <h2>Reporting a security issue</h2>
+    <p>Email <a href="mailto:security@leafmark.io">security@leafmark.io</a>. We aim to acknowledge reports within two working days. The <a href="/docs/security-reporting/">reporting guide</a> explains what to send and how we respond. The address is also in <a href=".well-known/security.txt">security.txt</a>.</p>
+    <p class="fine">Last updated: December 2026.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production hardening — leafmark docs</title>
+  <meta name="description" content="Prepare the host, restrict console access and check Advisor or inline mode before going live.">
+  <link rel="canonical" href="https://leafmark.io/docs/production-hardening/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/" class="active" aria-current="page">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Security</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Security</p>
+      <h1>Production hardening</h1>
+      <p class="docs-lede">Prepare the host, restrict console access and check Advisor or inline mode before going live.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#prepare-the-host">Prepare the host</a></li><li class="lvl2"><a href="#separate-administration-from-application-traffic">Separate administration from application traffic</a></li><li class="lvl2"><a href="#connect-the-data-source">Connect the data source</a></li><li class="lvl3"><a href="#advisor-mode">Advisor mode</a></li><li class="lvl3"><a href="#inline-mode">Inline mode</a></li><li class="lvl2"><a href="#before-handing-over-to-operations">Before handing over to operations</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Complete these checks before leafmark starts reading production logs or
+handling live traffic. Repeat them after a restore or a change to your
+network, identity provider or deployment mode.</p>
+<h2 id="prepare-the-host">Prepare the host</h2>
+<ol>
+<li><a href="/docs/verify/">Verify the release</a>. Record the version and either the
+container image digest or the binary checksum.</li>
+<li>Run leafmark under a dedicated account without administrative privileges.
+For containers, drop all Linux capabilities, make the root filesystem
+read-only and mount a writable volume for the data directory.</li>
+<li>Restrict access to the data directory, configuration, backups and
+startup logs. The logs may contain the first-run setup token. Keep
+credentials in your platform's secret store.</li>
+</ol>
+<h2 id="separate-administration-from-application-traffic">Separate administration from application traffic</h2>
+<p>The console and admin API share port 8081 by default. Keep this port off
+the public internet. Check that your public ingress routes requests only
+to the application listener.</p>
+<ul>
+<li><strong>Single host</strong> — If administrators connect through a local tunnel,
+bind the admin listener to the loopback address.</li>
+<li><strong>Kubernetes</strong> — Keep the admin service internal and restrict access
+to authorised clients.</li>
+</ul>
+<p>Use HTTPS for remote access. Terminate TLS at a private reverse proxy or
+set <code>-admin-cert</code> and <code>-admin-key</code> on leafmark. Keep secure session cookies
+enabled.</p>
+<p>Complete <a href="/docs/getting-started/#first-run-setup">first-run setup</a> over the
+private connection. Create a separate account for each administrator.
+Before inviting other users, check the <a href="/docs/access-control/">permissions for each role</a>
+and confirm that invitation links open the private console.</p>
+<h2 id="connect-the-data-source">Connect the data source</h2>
+<p>Follow the instructions for your deployment mode.</p>
+<h3 id="advisor-mode">Advisor mode</h3>
+<p>If leafmark reads files, grant it read-only access to the audit logs.
+Leave the HTTP ingest token unset. After the logs rotate, check that
+leafmark reads the new files.</p>
+<p>If another host forwards records, use HTTPS and a dedicated ingest token.
+Allow connections only from authorised senders.</p>
+<p>Look for a recent request in <a href="/docs/advisor/">Advisor</a>. Decide who will
+review exported exclusions and who will apply them to the WAF.</p>
+<h3 id="inline-mode">Inline mode</h3>
+<p>Configure the origin to accept connections only from leafmark. For HTTPS
+origins, keep certificate verification enabled. Configure <a href="/docs/client-ip/">trusted proxies</a>
+to match the route requests take through your network.</p>
+<ol>
+<li>Select observe mode in the console. Check the active mode even if you
+set it at startup. A setting saved in the console takes precedence.</li>
+<li>Run through common tasks in the application. Review requests marked
+<strong>would block</strong> and resolve any false positives.</li>
+<li>Decide how to revert the change before you enable blocking. After the
+next restart, check that the expected mode is still active.</li>
+</ol>
+<h2 id="before-handing-over-to-operations">Before handing over to operations</h2>
+<ul>
+<li>Complete the <a href="/docs/data-protection/">data protection checklist</a> before
+enabling model analysis, email or webhooks.</li>
+<li>Check that the people who respond to incidents receive alerts and can
+read the audit log. Record who can change the operating mode.</li>
+<li><a href="/docs/backup-restore/">Restore a backup</a> in an isolated environment. Check
+the rules, accounts and settings before reconnecting external services
+or routing traffic to the restored instance.</li>
+<li>Name the person responsible for <a href="/docs/security-maintenance/">security updates</a>.
+Record any exceptions to these checks and when you will review them.</li>
+</ul>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/data-handling/"><span>Previous</span><b>Data storage and retention</b></a>
+        <a class="next" href="/docs/access-control/"><span>Next</span><b>Access-control matrix</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#prepare-the-host">Prepare the host</a></li><li class="lvl2"><a href="#separate-administration-from-application-traffic">Separate administration from application traffic</a></li><li class="lvl2"><a href="#connect-the-data-source">Connect the data source</a></li><li class="lvl3"><a href="#advisor-mode">Advisor mode</a></li><li class="lvl3"><a href="#inline-mode">Inline mode</a></li><li class="lvl2"><a href="#before-handing-over-to-operations">Before handing over to operations</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

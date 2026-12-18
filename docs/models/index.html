@@ -1,0 +1,219 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language model configuration — leafmark docs</title>
+  <meta name="description" content="Configure local or hosted language models, manage usage quotas and review how request data is processed before being sent to a model.">
+  <link rel="canonical" href="https://leafmark.io/docs/models/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/" class="active" aria-current="page">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Reference</p>
+      <h1>Language model configuration</h1>
+      <p class="docs-lede">Configure local or hosted language models, manage usage quotas and review how request data is processed before being sent to a model.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#choose-a-provider">Choose a provider</a></li><li class="lvl2"><a href="#local-ollama">Local Ollama</a></li><li class="lvl2"><a href="#mistral-eu-endpoint">Mistral EU endpoint</a></li><li class="lvl2"><a href="#other-providers">Other providers</a></li><li class="lvl2"><a href="#reasoning-models">Reasoning models</a></li><li class="lvl2"><a href="#request-data">Request data</a></li><li class="lvl2"><a href="#disable-analysis">Disable analysis</a></li><li class="lvl2"><a href="#monthly-quota">Monthly quota</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>You can investigate requests and run leafmark inline without a language
+model. If you connect one, it can help explain rule matches and suggest
+exclusions. Inline requests do not wait for the model to respond.</p>
+<h2 id="choose-a-provider">Choose a provider</h2>
+<p>A new installation starts with analysis off and no endpoint configured.
+Open <strong>LLM</strong> in the console or set the environment variables for the
+leafmark process. If you use Docker Compose, check which variables the
+<a href="/docs/install-compose/#change-settings">service definition</a> passes to the container.</p>
+<p>Both examples use <code>manual</code> mode. An operator selects individual requests
+for analysis. Review <a href="#request-data">what the model receives</a> before
+sending the first request.</p>
+<p>If you previously changed the analysis mode in the console, check the
+saved mode after restarting. It takes precedence over <code>LEAFMARK_LLM_MODE</code>.</p>
+<h2 id="local-ollama">Local Ollama</h2>
+<p>Install the model on the Ollama host first. This example uses <code>llama3.2</code>
+and assumes that leafmark can reach Ollama at <code>ollama:11434</code>. Replace
+<code>ollama</code> with the host name or service name visible from leafmark.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_PROVIDER</span><span class="o">=</span><span class="s">ollama</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_URL</span><span class="o">=</span><span class="s">http://ollama:11434/v1</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_MODEL</span><span class="o">=</span><span class="s">llama3.2</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_MODE</span><span class="o">=</span><span class="s">manual</span>
+</span></span></code></pre><h2 id="mistral-eu-endpoint">Mistral EU endpoint</h2>
+<p>Set <code>LEAFMARK_LLM_API_KEY</code> in the service environment. Before sending
+request data, review the provider’s pricing, processing locations and
+retention terms.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_PROVIDER</span><span class="o">=</span><span class="s">mistral</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_URL</span><span class="o">=</span><span class="s">https://api.eu.mistral.ai/v1</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_MODEL</span><span class="o">=</span><span class="s">mistral-small-latest</span>
+</span></span><span class="line"><span class="cl"><span class="na">LEAFMARK_LLM_MODE</span><span class="o">=</span><span class="s">manual</span>
+</span></span></code></pre><p>Check that the selected model is available to your account using
+<code>GET /v1/models</code> on the configured endpoint.</p>
+<h2 id="other-providers">Other providers</h2>
+<p>The console includes presets for OpenAI, Anthropic, Google Gemini, Ollama
+Cloud and OpenRouter. Anthropic uses the Messages API. For a custom
+OpenAI-compatible service, enter its API base URL and model name.</p>
+<h2 id="reasoning-models">Reasoning models</h2>
+<p>Some models reason internally before writing an answer. They can spend the
+entire reply budget on that trace and return an empty answer, which fails the
+analysis or rule draft with a token-budget error.</p>
+<p>If analysis or <strong>Draft with model</strong> reports that the model returned no answer
+after using its reply budget:</p>
+<ul>
+<li>set <code>LEAFMARK_LLM_REASONING_EFFORT=none</code> (or <code>low</code>) to ask the model to
+answer directly — <code>none</code> is usually enough for classification and rule
+drafting; or</li>
+<li>raise <code>LEAFMARK_LLM_MAX_TOKENS</code> (the default is <code>4096</code>); or</li>
+<li>choose a model that does not reason internally.</li>
+</ul>
+<p>The <strong>Test connection</strong> button fails when the model returns no text, so a
+model that only emits a reasoning trace is reported instead of saved as
+healthy.</p>
+<h2 id="request-data">Request data</h2>
+<p>The model receives a summary of the selected request. This can include
+the HTTP method, path, query string, selected headers, a body excerpt
+and the rules that matched.</p>
+<p>Before sending the summary, leafmark removes the <code>Authorization</code>, <code>Cookie</code>
+and <code>Set-Cookie</code> headers. It also redacts recognised password and token
+fields in query strings, form data and JSON. The prompt labels request
+content as untrusted.</p>
+<p><strong>Other fields can still contain personal or confidential information.</strong>
+Redaction applies to the summary. It does not alter the
+<a href="/docs/data-handling/#model-redaction">stored request</a>.</p>
+<h2 id="disable-analysis">Disable analysis</h2>
+<p>To prevent operators from enabling analysis in the console, start leafmark
+with <code>-no-llm</code>. Leave <code>-llm-mode</code> at <code>off</code>. The process will not start if
+you combine <code>-no-llm</code> with another startup analysis mode.</p>
+<p>This setting disables the model client and worker even if the database
+contains a different saved mode. Analysis, rule generation and promotion
+requests return HTTP 409. Existing rules remain in effect.</p>
+<h2 id="monthly-quota">Monthly quota</h2>
+<p>Set <code>-llm-quota</code> or <code>LEAFMARK_LLM_QUOTA</code> to limit the number of analyses
+per month. The default value of <code>0</code> allows unlimited analyses. Check the
+console for current usage. Reaching the limit does not interrupt request
+capture or inline inspection.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/configuration/"><span>Previous</span><b>Configuration reference</b></a>
+        <a class="next" href="/docs/detection-evidence/"><span>Next</span><b>Detection test results</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#choose-a-provider">Choose a provider</a></li><li class="lvl2"><a href="#local-ollama">Local Ollama</a></li><li class="lvl2"><a href="#mistral-eu-endpoint">Mistral EU endpoint</a></li><li class="lvl2"><a href="#other-providers">Other providers</a></li><li class="lvl2"><a href="#reasoning-models">Reasoning models</a></li><li class="lvl2"><a href="#request-data">Request data</a></li><li class="lvl2"><a href="#disable-analysis">Disable analysis</a></li><li class="lvl2"><a href="#monthly-quota">Monthly quota</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

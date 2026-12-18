@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Next.js pages load but Server Actions return 403 — leafmark.io</title>
+  <meta name="description" content="Trace a Next.js 403 to a static chunk, a multipart field or a Server Action’s content type. Check the matching OWASP CRS rule and its load order.">
+  <link rel="canonical" href="https://leafmark.io/guides/owasp-crs-nextjs-server-actions/">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#07110d">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="leafmark.io">
+  <meta property="og:title" content="Why Next.js pages load but Server Actions return 403">
+  <meta property="og:description" content="Trace a Next.js 403 to a static chunk, a multipart field or a Server Action’s content type. Check the matching OWASP CRS rule and its load order.">
+  <meta property="og:url" content="https://leafmark.io/guides/owasp-crs-nextjs-server-actions/">
+  <meta property="og:image" content="https://leafmark.io/assets/og.png?v=50">
+  <link rel="icon" href="../../assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=20261214rq">
+  <link rel="stylesheet" href="../guides.css?v=20261214a">
+</head>
+<body>
+<header class="site-header scrolled" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a class="active" href="/guides/" aria-current="page">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="guide-shell">
+  <div class="wrap">
+    <div class="guide-crumb"><a href="/guides/">← All guides</a> <span>/</span> <span>Next.js &amp; OWASP CRS</span></div>
+
+    <article class="guide-article">
+        <h1>Why Next.js pages load but Server Actions return 403</h1>
+        <div class="guide-meta">
+          <span>OWASP CRS 4.x</span>
+          <span>Coraza &amp; ModSecurity v2/v3</span>
+          <span>Next.js 13–16 App Router</span>
+          <span>Updated 18 Dec 2026</span>
+        </div>
+
+        <p>Suppose a colleague gets a 403 every time they save a photo caption. You try the same photo on the same build and it works. Then you notice they hit Save as soon as the editor appears. You’ve been waiting for the browser tab to stop spinning.</p>
+
+        <p>That can be enough time for React to hydrate the page. A form rendered by a Server Component can submit while the browser is still downloading JavaScript. To capture that request without racing the page on every reload, disable JavaScript, reload the editor and save again.</p>
+
+        <h2>The field nobody added to the form</h2>
+
+        <p>Open the multipart POST in the Network panel and look at the raw form data. Alongside the caption you might find a few hidden fields that Next.js uses to invoke the action.</p>
+
+        <pre><code>Content-Disposition: form-data; name="$ACTION_REF_1"
+Content-Disposition: form-data; name="$ACTION_1:0"
+Content-Disposition: form-data; name="$ACTION_KEY"</code></pre>
+
+        <p>If the audit log mentions <code>922130</code>, the giveaway is the colon in <code>$ACTION_1:0</code>. The rule looks for a space followed by a token containing a colon in a multipart header. Read the second line starting at the space after the semicolon and you can see what matched.</p>
+
+        <p>You could spend quite a while editing the caption and getting the same 403. CRS is reading the <em>name</em> of a different field.</p>
+
+        <p>There’s another wrinkle here. The browser submitted this form on its own, so there’s no <code>Next-Action</code> header to match on. The leafmark <code>nextjs</code> pack waits until phase 2, when the WAF has parsed the multipart body, and looks at the part headers instead.</p>
+
+        <pre><code>SecRule MULTIPART_PART_HEADERS "@rx \bname=\"\$action_" \
+  "id:10012,phase:2,pass,nolog,t:lowercase,ctl:ruleRemoveById=922130"</code></pre>
+
+        <p>Look closely at <code>ruleRemoveById</code> here. A single field whose name starts with <code>$ACTION_</code> turns off <code>922130</code> for every part in the request. Other rules still run. If this WAF also handles unrelated uploads, I’d limit the exception to the routes that accept these forms.</p>
+
+        <h2>What if the request does have a Next-Action header?</h2>
+
+        <p>Turn JavaScript back on and capture a fresh save. You can still get a multipart body with that header. But if a client component calls an action directly, say to select the cover photo by ID, the request might look like this.</p>
+
+        <pre><code>POST /backoffice/photos HTTP/1.1
+Next-Action: 40a8b1c2d3e4f9
+Content-Type: text/plain;charset=UTF-8
+
+["550e8400-e29b-41d4-a716-446655440000"]</code></pre>
+
+        <p>The UUID is an easy distraction. If the log shows <code>920420</code>, you could replace that entire array with <code>[]</code> and get the same match. CRS checks the media type in phase 1, before it reads the body. On this installation <code>text/plain</code> isn’t on the allowlist.</p>
+
+        <p>There are two changes in the last line of the pack rule below. It’s easy to miss why we need both.</p>
+
+        <pre><code>SecRule REQUEST_METHOD "@streq POST" "id:10013,phase:1,pass,nolog,chain"
+  SecRule REQUEST_HEADERS:Next-Action "@rx ." "chain"
+  SecRule REQUEST_HEADERS:Content-Type "@beginsWith text/plain" \
+    "ctl:requestBodyProcessor=JSON,ctl:ruleRemoveById=920420"</code></pre>
+
+        <p>Removing <code>920420</code> gets the request past the content-type check. That alone might get Save working again. But how would a rule that inspects <code>ARGS</code> find the photo ID inside a plain text body? Selecting the JSON processor tells the WAF to unpack the array for those rules.</p>
+
+        <p>Anyone can supply a <code>Next-Action</code> header. The rule only checks that it has a value, and there’s no path check here either. Review which other endpoints would inherit that change before enabling it.</p>
+
+        <h2>Did the WAF actually inspect the array?</h2>
+
+        <p>I’d replay the request twice in staging, changing only the argument. The first call should reach Next.js. For the second, look for a SQL injection match on the argument in the audit log. A 403 from the application would tell us nothing about whether CRS saw the value.</p>
+
+        <p>Use the host, action ID and any required session details from your own trace. The examples use placeholders. The last two requests check how CRS handles traffic outside the action.</p>
+
+        <pre><code># 1. text/plain Server Action: should pass (not 403)
+curl -i -X POST https://example.com/backoffice/photos \
+  -H 'Next-Action: 40a8b1c2d3e4f9' \
+  -H 'Content-Type: text/plain;charset=UTF-8' \
+  --data '["550e8400-e29b-41d4-a716-446655440000"]'
+
+# 2. Same call with SQL injection in the arguments: should be blocked (403)
+curl -i -X POST https://example.com/backoffice/photos \
+  -H 'Next-Action: 40a8b1c2d3e4f9' \
+  -H 'Content-Type: text/plain;charset=UTF-8' \
+  --data $'["\' OR 1=1 --"]'
+
+# 3. text/plain POST without Next-Action: should be blocked (403)
+curl -i -X POST https://example.com/backoffice/photos \
+  -H 'Content-Type: text/plain;charset=UTF-8' \
+  --data 'arbitrary payload'
+
+# 4. SQL injection in a query string: should be blocked (403)
+curl -i -G https://example.com/search --data-urlencode "q=' OR 1=1 --"</code></pre>
+
+        <p>If <code>920420</code> still shows up on the first call, check the include order. Coraza and ModSecurity run rules in load order within each phase. Load <code>10013</code> after <code>920420</code> and you can end up with a correctly parsed JSON body and an anomaly score that already includes the content-type violation.</p>
+
+        <p>All the runtime exclusions on this page belong before CRS, typically in <code>REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf</code>. Directives like <code>SecRuleUpdateTargetById</code> go after CRS because they refer to rules that must already be loaded.</p>
+
+        <p>Keep the browser test with JavaScript disabled, too. All four curl commands can behave exactly as expected while the original multipart form still fails.</p>
+
+        <h2>If clicking Save sends nothing at all</h2>
+
+        <p>Scroll back to the GETs from the initial page load. For a button that depends on a JavaScript handler, the relevant 403 may have happened several seconds before you clicked it.</p>
+
+        <pre><code>GET /_next/static/chunks/app_[locale]_page_tsx_8c1a9f.js</code></pre>
+
+        <p>Here <code>[locale]</code> comes from a dynamic route in the Next.js project. In <code>REQUEST_FILENAME</code>, CRS rule <code>932130</code> can read it as a shell expression. The server-rendered page is already on screen when the browser fails to fetch the chunk.</p>
+
+        <p>This is the broadest exception in the pack. For matching asset requests it skips every rule tagged <code>OWASP_CRS</code>. I’d check what the reverse proxy actually serves under <code>/_next/static/</code> before assuming it’s all build output.</p>
+
+        <pre><code>SecRule REQUEST_FILENAME "@beginsWith /_next/static/" "id:10010,phase:1,pass,nolog,t:normalisePath,chain"
+  SecRule REQUEST_METHOD "@within GET HEAD" "chain"
+  SecRule REQUEST_URI "!@contains .." "ctl:ruleRemoveByTag=OWASP_CRS"</code></pre>
+
+        <p>It’s worth keeping that trailing <code>static/</code> in the path. Shortening the prefix to <code>/_next/</code> would also catch the image optimiser at <code>/_next/image</code>, which takes a URL supplied by the client.</p>
+
+        <div class="guide-foot">
+          <p>The <code>nextjs</code> tuning pack (version 3) contains these three exclusions. In the browser demo you can open a sample transaction and see where <code>920420</code> appears in the log.</p>
+          <div class="guide-foot-links">
+            <a href="/demo/#scenario=nextjs">View the sample request →</a>
+            <a href="/docs/tuning-packs/">Tuning packs docs</a>
+          </div>
+        </div>
+      </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io · Built in the EU · No cookies, no analytics.</span>
+    <span style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="/">Home</a>
+      <a href="/guides/">All guides</a>
+      <a href="/modsecurity/">For ModSecurity</a>
+      <a href="/demo/">Interactive demo</a>
+    </span>
+  </div>
+</footer>
+<script>
+(function(){var t=document.querySelector('.nav-toggle'),n=document.getElementById('nav');if(t&&n)t.addEventListener('click',function(){t.setAttribute('aria-expanded',n.classList.toggle('open')?'true':'false');});})();
+</script>
+</body>
+</html>

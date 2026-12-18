@@ -1,0 +1,345 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advisor mode — leafmark docs</title>
+  <meta name="description" content="Investigate blocked requests using Coraza or ModSecurity (v2/v3) audit logs, validate proposed exclusions and export them in SecLang format.">
+  <link rel="canonical" href="https://leafmark.io/docs/advisor/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/" class="active" aria-current="page">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Advisor mode</h1>
+      <p class="docs-lede">Investigate blocked requests using Coraza or ModSecurity (v2/v3) audit logs, validate proposed exclusions and export them in SecLang format.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#quick-start">Quick start</a></li><li class="lvl2"><a href="#investigate-a-blocked-request">Investigate a blocked request</a></li><li class="lvl2"><a href="#audit-log-settings">Audit log settings</a></li><li class="lvl3"><a href="#coraza-json">Coraza (JSON)</a></li><li class="lvl3"><a href="#modsecurity-v3-and-nginx-json">ModSecurity v3 and NGINX (JSON)</a></li><li class="lvl3"><a href="#kubernetes-ingress-nginx-modsecurity-v3">Kubernetes ingress-nginx (ModSecurity v3)</a></li><li class="lvl3"><a href="#modsecurity-v2-and-apache-serial">ModSecurity v2 and Apache (serial)</a></li><li class="lvl2"><a href="#file-input">File input</a></li><li class="lvl2"><a href="#http-input">HTTP input</a></li><li class="lvl2"><a href="#validation-and-export">Validation and export</a></li><li class="lvl2"><a href="#rule-set-compatibility">Rule set compatibility</a></li><li class="lvl2"><a href="#limits">Limits</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Use Advisor to find out why your existing web application firewall (WAF)
+blocked a request. Advisor reads audit records and stores them locally. It
+does not handle live traffic or change the rules on your WAF. You review
+proposed exclusions and export them as a SecLang file.</p>
+<p>Choose <a href="#file-input">file input</a> if leafmark can read the audit log directly.
+Use <a href="#http-input">HTTP input</a> if another host forwards records. Supported formats:</p>
+<table>
+<thead>
+<tr>
+<th>Format flag (<code>-advisor-format</code>)</th>
+<th>Source WAF</th>
+<th>Log format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coraza-json</code> (default)</td>
+<td>Coraza (Caddy, Envoy, Traefik, standalone)</td>
+<td>Newline-delimited JSON (<code>SecAuditLogFormat JSON</code>)</td>
+</tr>
+<tr>
+<td><code>modsec-json</code></td>
+<td>ModSecurity v3 / NGINX / <code>ingress-nginx</code></td>
+<td>Newline-delimited JSON (<code>SecAuditLogFormat JSON</code>)</td>
+</tr>
+<tr>
+<td><code>modsec-serial</code> (alias <code>modsec-v2</code>)</td>
+<td>ModSecurity v2 (Apache, NGINX) and v3 Native</td>
+<td>Multi-line serial audit log (<code>--&lt;id&gt;-A--</code> … <code>--&lt;id&gt;-Z--</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="quick-start">Quick start</h2>
+<p>The example below reads a Coraza audit log with one JSON transaction per
+line. Give the service account read access to the log and write access to
+the data directory. Replace both paths with the locations on your host.</p>
+<p>Use this example for local HTTP access. For an HTTPS console, omit
+<code>-admin-secure-cookies=false</code> and configure the console certificate and key.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark -role<span class="o">=</span>advisor <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -data-dir<span class="o">=</span>/var/lib/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-input<span class="o">=</span>/var/log/coraza/audit.log <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-format<span class="o">=</span>coraza-json <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -admin<span class="o">=</span>127.0.0.1:8081 -admin-secure-cookies<span class="o">=</span><span class="nb">false</span>
+</span></span></code></pre><p>Open <a href="http://127.0.0.1:8081/setup">http://127.0.0.1:8081/setup</a> and <a href="/docs/getting-started/#first-run-setup">create the first operator account</a>.
+Then open <strong>Traffic</strong> and compare a recent transaction with the source log.
+A successful readiness check confirms that the store is open. It does not
+confirm that Advisor is receiving records.</p>
+<p>Advisor requires <code>-data-dir</code> or <code>-db</code>. It runs without a data listener,
+upstream probe or rate limiter. Automatic rule promotion is unavailable.</p>
+<p>To try Advisor without a WAF of your own, the
+<a href="/docs/getting-started/#try-advisor-locally-in-60-seconds">local Advisor demo</a> runs
+ModSecurity and leafmark together with Docker Compose.</p>
+<h2 id="investigate-a-blocked-request">Investigate a blocked request</h2>
+<p>Suppose an editor receives HTTP 403 when saving a product description.</p>
+<ol>
+<li>Ask when the error occurred and which page the editor was using.</li>
+<li>In <strong>Traffic</strong>, find the request by time and path. Open <strong>Why?</strong> and
+check the rule ID, the field that matched and any recorded value.</li>
+<li>Confirm with the application owner what the field should accept. For
+example, a description may legitimately contain formatted text.</li>
+<li>If the request was legitimate, review which rule, field and path the
+proposed exclusion affects. Check the <a href="#validation-and-export">validation results</a>
+before exporting it.</li>
+</ol>
+<p>You can investigate a request without <a href="/docs/models/">model analysis</a>.</p>
+<h2 id="audit-log-settings">Audit log settings</h2>
+<h3 id="coraza-json">Coraza (JSON)</h3>
+<p>The following Coraza configuration writes JSON records for HTTP 4xx and 5xx
+responses except HTTP 404. Adjust the path and logging policy for your deployment.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">SecAuditEngine</span> RelevantOnly
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogRelevantStatus</span> <span class="s2">&#34;^(5[0-9][0-9]|40[0-35-9]|4[1-9][0-9])$&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogParts</span> ABIJDEFHZ
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogType</span> Serial
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogFormat</span> JSON
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLog</span> <span class="sx">/var/log/coraza/audit.log</span>
+</span></span></code></pre><h3 id="modsecurity-v3-and-nginx-json">ModSecurity v3 and NGINX (JSON)</h3>
+<p>In libmodsecurity v3, include part <strong><code>C</code></strong> in <code>SecAuditLogParts</code> so JSON audit
+records include <code>request.body</code> (part <code>I</code> is not emitted in libmodsecurity v3
+JSON logs). Having the request body lets Advisor replay POST/JSON false
+positives when validating proposed exclusions.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">SecAuditEngine</span> RelevantOnly
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogRelevantStatus</span> <span class="s2">&#34;^(?:5|4(?!04))&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogParts</span> ABCFHZ
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogType</span> Serial
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogFormat</span> JSON
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLog</span> <span class="sx">/var/log/modsec/audit.log</span>
+</span></span></code></pre><p>Start Advisor with <code>-advisor-format=modsec-json</code>:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark -role<span class="o">=</span>advisor <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -data-dir<span class="o">=</span>/var/lib/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-input<span class="o">=</span>/var/log/modsec/audit.log <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-format<span class="o">=</span>modsec-json <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -admin<span class="o">=</span>127.0.0.1:8081 -admin-secure-cookies<span class="o">=</span><span class="nb">false</span>
+</span></span></code></pre><h3 id="kubernetes-ingress-nginx-modsecurity-v3">Kubernetes <code>ingress-nginx</code> (ModSecurity v3)</h3>
+<p>Add these keys to your <code>ingress-nginx-controller</code> ConfigMap to emit JSON audit
+logs suitable for Advisor (<code>format=modsec-json</code>):</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l">v1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l">ConfigMap</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">metadata</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">ingress-nginx-controller</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l">ingress-nginx</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">data</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enable-modsecurity</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;true&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">enable-owasp-modsecurity-crs</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;true&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">modsecurity-snippet</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditEngine RelevantOnly
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditLogRelevantStatus &#34;^(?:5|4(?!04))&#34;
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditLogParts ABCFHZ
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditLogType Serial
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditLogFormat JSON
+</span></span></span><span class="line"><span class="cl"><span class="sd">    SecAuditLog /var/log/modsec/audit.log</span><span class="w">
+</span></span></span></code></pre><p>Forward <code>/var/log/modsec/audit.log</code> to <code>POST /api/ingest?format=modsec-json</code>
+using Fluent Bit (see <a href="#http-input">HTTP input</a>) or mount the shared volume
+into an Advisor sidecar.</p>
+<h3 id="modsecurity-v2-and-apache-serial">ModSecurity v2 and Apache (serial)</h3>
+<p>ModSecurity v2 writes multi-line serial audit records delimited by
+<code>--&lt;id&gt;-A--</code> … <code>--&lt;id&gt;-Z--</code>. Include part <code>C</code> so form and JSON request bodies
+are available for replay validation:</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">SecAuditEngine</span> RelevantOnly
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogRelevantStatus</span> <span class="s2">&#34;^(?:5|4(?!04))&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogParts</span> ABCFHZ
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogType</span> Serial
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLogFormat</span> Native
+</span></span><span class="line"><span class="cl"><span class="nb">SecAuditLog</span> <span class="sx">/var/log/apache2/modsec_audit.log</span>
+</span></span></code></pre><p>Start Advisor with <code>-advisor-format=modsec-serial</code>:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark -role<span class="o">=</span>advisor <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -data-dir<span class="o">=</span>/var/lib/leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-input<span class="o">=</span>/var/log/apache2/modsec_audit.log <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -advisor-format<span class="o">=</span>modsec-serial <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -admin<span class="o">=</span>127.0.0.1:8081 -admin-secure-cookies<span class="o">=</span><span class="nb">false</span>
+</span></span></code></pre><p>When tailing a live serial audit log, Advisor waits for each transaction's
+closing <code>-Z--</code> marker before advancing its saved offset so partial writes are
+never lost. You can also push serial logs over HTTP with
+<code>POST /api/ingest?format=modsec-serial</code>.</p>
+<h2 id="file-input">File input</h2>
+<p>Advisor checks the log every second and saves its position every five
+seconds and at shutdown. After a restart, it resumes at the saved position.
+If the file is truncated or replaced with a new inode, Advisor starts at the
+beginning. Each line can contain up to 1 MiB.</p>
+<h2 id="http-input">HTTP input</h2>
+<p>Set <code>LEAFMARK_INGEST_TOKEN</code> on the instance and the sending host. The
+<code>/api/ingest</code> endpoint is available only in Advisor mode with a non-empty
+token. Each request can contain up to 8 MiB of newline-delimited JSON.
+Replace the example URL with your private admin endpoint.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl --fail -X POST <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -H <span class="s2">&#34;Authorization: Bearer </span><span class="nv">$LEAFMARK_INGEST_TOKEN</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --data-binary @audit.log <span class="se">\
+</span></span></span><span class="line"><span class="cl">  <span class="s1">&#39;https://admin.example.com/api/ingest?format=coraza-json&#39;</span>
+</span></span></code></pre><p>Check <code>accepted</code>, <code>rejected</code> and <code>errors</code> in the response. For Fluent Bit,
+configure the HTTP output to separate transactions with newlines.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="k">[INPUT]</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Name        tail</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Path        /var/log/waf/audit.log</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Parser      json</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Tag         waf.audit</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">[OUTPUT]</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Name        http</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Match       waf.audit</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Host        leafmark-admin</span>
+</span></span><span class="line"><span class="cl">    <span class="na">Port        8081</span>
+</span></span><span class="line"><span class="cl">    <span class="na">URI         /api/ingest?format</span><span class="o">=</span><span class="s">coraza-json
+</span></span></span><span class="line"><span class="cl"><span class="s">    Format      json_lines
+</span></span></span><span class="line"><span class="cl"><span class="s">    Header      Authorization Bearer ${LEAFMARK_INGEST_TOKEN}</span>
+</span></span></code></pre><h2 id="validation-and-export">Validation and export</h2>
+<p>Before exporting an exclusion, check the validation results. The exclusion
+must compile, use only permitted actions, preserve the results of the
+built-in tests and allow the original request when replayed.</p>
+<p>If the audit log contains no clean requests, the results show that leafmark
+skipped that part of the replay. Test representative legitimate requests
+before deploying the change.</p>
+<ol>
+<li>Select <strong>Download exclusions</strong> in the toolbar or use <code>GET /api/export.conf</code>.</li>
+<li>Check the source transaction, rule ID, validation result and leafmark
+version in each entry. Advisor records these entries as <code>exported</code>.</li>
+<li>Apply approved changes through your existing WAF configuration process.</li>
+<li>Confirm that the original operation succeeds and check other requests
+affected by the change.</li>
+</ol>
+<p>Operators can <a href="/docs/review-queue/#preview-impact">preview a proposed rule</a>
+against retained Coraza JSON, ModSecurity JSON or serial audit records.
+Check any differences between the logged decision and the local Coraza
+simulation before exporting the rule.</p>
+<h2 id="rule-set-compatibility">Rule set compatibility</h2>
+<p>Advisor records the source OWASP Core Rule Set (CRS) version when the audit
+log supplies it. An operator can set the version and paranoia level using the
+admin API. Replace the example values with the source WAF settings.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl -X PUT -H <span class="s2">&#34;Authorization: Bearer </span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -H <span class="s1">&#39;Content-Type: application/json&#39;</span> -H <span class="s1">&#39;X-Requested-With: leafmark-admin&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -d <span class="s1">&#39;{&#34;crs_version&#34;:&#34;4.31.0&#34;,&#34;paranoia_level&#34;:2}&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  https://admin.example.com/api/advisor/settings
+</span></span></code></pre><p>If the major or minor CRS version differs from the embedded version, the
+console displays a warning. Test the export in observe mode on the source WAF
+before enabling enforcement.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Run one instance per SQLite database.</li>
+<li>Each exclusion applies to one rule and one named target on one path.</li>
+<li>With <code>-data-dir</code>, Advisor writes <code>advisor-export.conf</code> in the data directory.
+With only <code>-db</code>, it writes the file beside the database.</li>
+</ul>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/upgrade/"><span>Previous</span><b>Upgrades and rollback</b></a>
+        <a class="next" href="/docs/review-queue/"><span>Next</span><b>Background analysis &amp; Review queue</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#quick-start">Quick start</a></li><li class="lvl2"><a href="#investigate-a-blocked-request">Investigate a blocked request</a></li><li class="lvl2"><a href="#audit-log-settings">Audit log settings</a></li><li class="lvl3"><a href="#coraza-json">Coraza (JSON)</a></li><li class="lvl3"><a href="#modsecurity-v3-and-nginx-json">ModSecurity v3 and NGINX (JSON)</a></li><li class="lvl3"><a href="#kubernetes-ingress-nginx-modsecurity-v3">Kubernetes ingress-nginx (ModSecurity v3)</a></li><li class="lvl3"><a href="#modsecurity-v2-and-apache-serial">ModSecurity v2 and Apache (serial)</a></li><li class="lvl2"><a href="#file-input">File input</a></li><li class="lvl2"><a href="#http-input">HTTP input</a></li><li class="lvl2"><a href="#validation-and-export">Validation and export</a></li><li class="lvl2"><a href="#rule-set-compatibility">Rule set compatibility</a></li><li class="lvl2"><a href="#limits">Limits</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compliance reports — leafmark docs</title>
+  <meta name="description" content="Generate monthly PDF reports covering WAF activity, rule changes and resolution times for audits and supplier reviews.">
+  <link rel="canonical" href="https://leafmark.io/docs/compliance-report/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/" class="active" aria-current="page">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Compliance reports</h1>
+      <p class="docs-lede">Generate monthly PDF reports covering WAF activity, rule changes and resolution times for audits and supplier reviews.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#generate-a-report">Generate a report</a></li><li class="lvl3"><a href="#generate-a-report-from-the-command-line">Generate a report from the command line</a></li><li class="lvl2"><a href="#report-contents">Report contents</a></li><li class="lvl2"><a href="#coverage-and-retention">Coverage and retention</a></li><li class="lvl2"><a href="#integrity">Integrity</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Use a monthly PDF to document WAF activity for an audit or supplier review.
+Request counts cover one application host name. Rule and mode changes
+cover the entire instance.</p>
+<p>Operators and viewers can generate reports on demand during the 30-day
+evaluation and with a Starter, Team or Organisation <a href="/docs/licence/">licence</a>.</p>
+<p><a href="/assets/compliance-report-sample.pdf">Download a sample report with fictional data (PDF)</a></p>
+<h2 id="generate-a-report">Generate a report</h2>
+<ol>
+<li>In the console, open <strong>Audit</strong> and find <strong>Compliance evidence</strong>.</li>
+<li>Select the calendar month and application host name.</li>
+<li>Select <strong>Download PDF</strong>.</li>
+</ol>
+<h3 id="generate-a-report-from-the-command-line">Generate a report from the command line</h3>
+<p>Use a viewer or operator API token and your private admin URL. Replace
+the sample month, host name and output file with your own values.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark report compliance <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -url http://127.0.0.1:8081 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -token <span class="s2">&#34;</span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -month 2026-12 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -host www.example.com <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -out compliance-2026-12.pdf
+</span></span></code></pre><p>The default month is the previous calendar month in UTC. If you omit <code>-host</code>,
+the command uses the site domain configured for the instance.</p>
+<h2 id="report-contents">Report contents</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Application host name, UTC reporting period, collection start date and retention period</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>Counts of blocked, would-block and flagged requests, attack categories and ten most frequent rules</td>
+</tr>
+<tr>
+<td>Changes</td>
+<td>Rule ID, action, actor, source, triggering request time, approval and enforcement times, notes and mode changes</td>
+</tr>
+<tr>
+<td>Review queue decisions</td>
+<td>Counts of reviewed findings, confirmed false positives, security events, expected behaviour, open findings and median review time</td>
+</tr>
+<tr>
+<td>Time to resolution</td>
+<td>Median, 90th percentile and maximum for manual and automatic changes</td>
+</tr>
+<tr>
+<td>Versions</td>
+<td>leafmark and OWASP Core Rule Set (CRS) versions and SHA-256 digests of rule files</td>
+</tr>
+<tr>
+<td>Identification</td>
+<td>Report ID and SHA-256 digest of the report data</td>
+</tr>
+</tbody>
+</table>
+<p>The report omits request bodies, client IP addresses and full rule text.</p>
+<h2 id="coverage-and-retention">Coverage and retention</h2>
+<p>leafmark retains daily activity totals and the change log for 24 months.
+Before comparing reports, check the collection start date and the UTC
+reporting period.</p>
+<ul>
+<li>A report for the current month covers only the time elapsed so far.</li>
+<li>If an evaluation spans two calendar months, download a PDF for each month.</li>
+<li>If the selected host has no recorded activity, the PDF indicates that
+no data was available. The instance-wide change log may still contain entries.</li>
+</ul>
+<h2 id="integrity">Integrity</h2>
+<p>The digest covers the report inputs. It cannot authenticate the PDF itself.
+The PDF has no digital signature. Retain the report with the corresponding
+instance backup.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/tuning-packs/"><span>Previous</span><b>Tuning packs</b></a>
+        <a class="next" href="/docs/baseline/"><span>Next</span><b>Traffic baseline</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#generate-a-report">Generate a report</a></li><li class="lvl3"><a href="#generate-a-report-from-the-command-line">Generate a report from the command line</a></li><li class="lvl2"><a href="#report-contents">Report contents</a></li><li class="lvl2"><a href="#coverage-and-retention">Coverage and retention</a></li><li class="lvl2"><a href="#integrity">Integrity</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

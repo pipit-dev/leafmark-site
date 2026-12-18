@@ -1,0 +1,228 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Availability and recovery — leafmark docs</title>
+  <meta name="description" content="Configure stateless HA worker replicas for zero-downtime inline traffic, understand single-node restarts and plan for recovery.">
+  <link rel="canonical" href="https://leafmark.io/docs/availability/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/" class="active" aria-current="page">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Availability and recovery</h1>
+      <p class="docs-lede">Configure stateless HA worker replicas for zero-downtime inline traffic, understand single-node restarts and plan for recovery.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#service-interruptions">Service interruptions</a></li><li class="lvl2"><a href="#restarts-and-recovery">Restarts and recovery</a></li><li class="lvl2"><a href="#fallback-routing">Fallback routing</a></li><li class="lvl2"><a href="#monitoring">Monitoring</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Run one instance per SQLite database. On Kubernetes, keep the StatefulSet at
+one replica. Do not attach a second writer to the same data volume.</p>
+<p>For <strong>zero-downtime inline availability</strong> without operating an external
+database, run leafmark in <strong>split console + worker mode</strong>: one stateful
+<code>-role=console</code> instance owns SQLite and the admin UI, while two or more
+stateless <code>-role=worker</code> replicas sit in the traffic path.</p>
+<ul>
+<li>Workers poll the console every 5 seconds (<code>GET /api/worker/config</code> with
+<code>If-None-Match</code> ETags) for rule and mode updates and persist a local
+last-known-good bundle cache (<code>-worker-cache</code>).</li>
+<li>Workers push captured requests, baseline observations and request counters
+back asynchronously (<code>POST /api/worker/events</code>) without blocking live
+requests.</li>
+<li>If the console restarts or is upgraded, workers keep inspecting and blocking
+traffic uninterrupted and resume shipping events once the console returns.</li>
+<li>Rolling upgrades of worker replicas behind a Kubernetes Service (with a
+PodDisruptionBudget) keep traffic flowing continuously.</li>
+</ul>
+<p>In single-node inline mode (<code>-role=inline</code>), schedule a maintenance window for
+restarts. In Advisor mode, a restart pauses log processing while the existing
+WAF continues to handle requests.</p>
+<h2 id="service-interruptions">Service interruptions</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Single-node inline</th>
+<th>HA workers + console</th>
+<th>Advisor mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Console restart / upgrade</td>
+<td>Requests fail until service resumes.</td>
+<td>Traffic continues uninterrupted on worker replicas; event shipping resumes automatically.</td>
+<td>Log processing pauses. Existing WAF keeps handling traffic.</td>
+</tr>
+<tr>
+<td>Worker replica restart / node drain</td>
+<td>—</td>
+<td>Remaining worker replicas continue serving traffic.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Application unavailable</td>
+<td>Upstream readiness check fails.</td>
+<td>Worker <code>/readyz</code> fails; console stays available.</td>
+<td>Advisor does not probe the application.</td>
+</tr>
+<tr>
+<td>Loss of persistent storage</td>
+<td>Restore the instance before resuming normal operation.</td>
+<td>Restore the console volume; workers keep enforcing cached rules in the meantime.</td>
+<td>Restore the instance and check the saved log position.</td>
+</tr>
+</tbody>
+</table>
+<p>The admin endpoint <code>GET /readyz</code> returns HTTP 200 when ready and HTTP 503
+otherwise. In Advisor mode, readiness does not confirm that records are
+arriving. Check <strong>Traffic</strong> for recent transactions.</p>
+<h2 id="restarts-and-recovery">Restarts and recovery</h2>
+<p>Before planned maintenance, <a href="/docs/backup-restore/">back up the instance</a> and
+<a href="/docs/backup-restore/#test-a-restore">test the restore procedure</a>.</p>
+<ol>
+<li>Confirm that the replacement host or pod can access the database and
+rule files. A replacement pod can reuse the existing persistent volume.</li>
+<li>Start one instance and check that <code>GET /readyz</code> returns HTTP 200.</li>
+<li>Verify that the expected accounts, settings, counters and promotion
+history are available.</li>
+<li>In inline mode, check the response from a known application page.
+In Advisor mode, compare recent entries in <strong>Traffic</strong> with the source
+log and confirm that processing has resumed.</li>
+</ol>
+<h2 id="fallback-routing">Fallback routing</h2>
+<p>An optional fallback route at the ingress can send requests directly to the
+application while leafmark is unavailable. These requests bypass inspection.
+If you use this configuration, alert on activation, record the duration and
+confirm that normal routing resumes after recovery.</p>
+<h2 id="monitoring">Monitoring</h2>
+<p>Monitor the host, leafmark and the upstream application separately. The
+public status page covers services operated by leafmark.io. Use your own
+monitoring to measure availability on your infrastructure.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/support/"><span>Previous</span><b>Diagnostic support bundles</b></a>
+        <a class="next" href="/docs/client-ip/"><span>Next</span><b>Client IP addresses</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#service-interruptions">Service interruptions</a></li><li class="lvl2"><a href="#restarts-and-recovery">Restarts and recovery</a></li><li class="lvl2"><a href="#fallback-routing">Fallback routing</a></li><li class="lvl2"><a href="#monitoring">Monitoring</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

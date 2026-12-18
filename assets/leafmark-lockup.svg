@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 64" role="img" aria-label="leafmark.io">
+  <path fill="#22B573" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/>
+  <path fill="#18794E" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+  <text x="76" y="43" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="30" font-weight="700" letter-spacing="-0.8" fill="#0B1512">leafmark<tspan fill="#18794E" font-weight="600">.io</tspan></text>
+</svg>

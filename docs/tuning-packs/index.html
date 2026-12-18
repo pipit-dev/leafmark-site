@@ -1,0 +1,272 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuning packs — leafmark docs</title>
+  <meta name="description" content="Review, test, install and remove rule exclusions for supported applications and frameworks.">
+  <link rel="canonical" href="https://leafmark.io/docs/tuning-packs/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/" class="active" aria-current="page">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Tuning packs</h1>
+      <p class="docs-lede">Review, test, install and remove rule exclusions for supported applications and frameworks.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#tuning-packs">Tuning packs</a></li><li class="lvl2"><a href="#install-or-remove-a-pack">Install or remove a pack</a></li><li class="lvl3"><a href="#command-line-examples">Command-line examples</a></li><li class="lvl2"><a href="#pack-status">Pack status</a></li><li class="lvl2"><a href="#install-a-draft">Install a draft</a></li><li class="lvl2"><a href="#external-packs">External packs</a></li><li class="lvl2"><a href="#create-a-draft-from-an-advisor-export">Create a draft from an Advisor export</a></li><li class="lvl2"><a href="#rule-id-ranges">Rule ID ranges</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>The <strong>Rules</strong> tab shows every active rule running in Coraza from one view:</p>
+<ul>
+<li><strong>All active rules:</strong> Filter and search across <strong>Promoted rules</strong> (<code>promoted.conf</code>), <strong>Tuning packs</strong> and <strong>Custom rules</strong> (<code>tuning.conf</code>), and all embedded <strong>OWASP CRS</strong> detection rules. Edit or delete promoted, pack and custom rules inline with Coraza validation and live hot-reload, or click <strong>Exclude…</strong> on any built-in CRS rule to pre-fill a scoped override in <code>tuning.conf</code>.</li>
+<li><strong>Tuning packs:</strong> Install or uninstall pre-tested rule bundles for common stacks.</li>
+<li><strong>Raw tuning.conf:</strong> Edit <code>tuning.conf</code> directly and inspect promotion rollback snapshots.</li>
+</ul>
+<p>Runtime exclusions (<code>SecRule ... phase:1 ctl:ruleRemoveById</code> / <code>ctl:ruleRemoveTargetById</code>) are loaded before OWASP CRS so they apply to both phase-1 and phase-2 CRS rules. Parse-time removals (<code>SecRuleRemoveById</code>) are loaded after OWASP CRS.</p>
+<p><img src="/assets/console-rules.png?v=50" alt="leafmark Rules tab showing promoted rules, Next.js tuning pack rules, custom tuning.conf rules and read-only OWASP CRS rules"></p>
+<h2 id="tuning-packs">Tuning packs</h2>
+<p>A tuning pack combines rule exclusions with tests for a particular
+application or framework. All editions include the pack catalogue.</p>
+<p>Check the <a href="#pack-status">pack status and scope</a> before installation. A
+verified pack has passed the supplied tests. Review each exclusion against
+your application, especially if the change affects more than one route.</p>
+<h2 id="install-or-remove-a-pack">Install or remove a pack</h2>
+<ol>
+<li>Open <strong>Rules → Tuning packs</strong> and review the pack’s exclusions.</li>
+<li>Select <strong>Install</strong> for a verified pack. leafmark checks the combined
+configuration against the current OWASP Core Rule Set (CRS), backs up
+<code>tuning.conf</code> to <code>tuning.conf.bak-&lt;timestamp&gt;</code>, adds a labelled block
+and reloads the rules.</li>
+<li>Repeat the operation that triggered the false positive and check the result.</li>
+</ol>
+<p>To remove a pack, select <strong>Uninstall</strong>. leafmark removes the labelled block
+and reloads the rules. Both changes appear in the audit log and compliance
+change log.</p>
+<h3 id="command-line-examples">Command-line examples</h3>
+<p>List the available packs and verify the Next.js pack locally.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning list
+</span></span><span class="line"><span class="cl">leafmark tuning verify -id nextjs
+</span></span></code></pre><p>To install the pack on a running instance, use an operator API token and
+the private admin URL.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning install -id nextjs   -url http://127.0.0.1:8081 -token <span class="s2">&#34;</span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span>
+</span></span></code></pre><p>Run the following command only if you want to remove the pack.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning uninstall -id nextjs   -url http://127.0.0.1:8081 -token <span class="s2">&#34;</span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span>
+</span></span></code></pre><h2 id="pack-status">Pack status</h2>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>Status</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nextjs</code></td>
+<td>Verified (v3; pilot check pending)</td>
+<td>Static assets (<code>/_next/static/</code>), Server Action forms posted without JavaScript (<code>$ACTION_</code> fields), <code>text/plain</code> Server Actions parsed as JSON, and the development endpoint</td>
+</tr>
+<tr>
+<td><code>backoffice</code></td>
+<td>Verified</td>
+<td>One rich-text field under <code>/backoffice</code></td>
+</tr>
+<tr>
+<td><code>rest-api</code></td>
+<td>Verified, high risk</td>
+<td>Removes rule 911100 globally. Review the effect on all application routes.</td>
+</tr>
+<tr>
+<td><code>graphql</code></td>
+<td>Verified, high risk</td>
+<td>Removes rule 942190 for <code>/graphql</code>. The application must validate GraphQL queries and authorise fields.</td>
+</tr>
+<tr>
+<td><code>keycloak</code>, <code>spring-boot</code>, <code>wordpress</code></td>
+<td>Draft</td>
+<td>Awaiting representative false-positive samples</td>
+</tr>
+</tbody>
+</table>
+<p>The tests check that expected requests pass with the pack, that specified
+requests fail without it and that detection on the built-in test corpus
+does not decrease. Test results apply only to the cases covered.</p>
+<h2 id="install-a-draft">Install a draft</h2>
+<p>Operators can select <strong>Install draft</strong> or specify <code>-force</code>. The override
+bypasses the pack status check. Compilation, compatibility and test checks
+still apply. Both logs identify the installation as a draft override.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning install -id keycloak -force <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -url http://127.0.0.1:8081 -token <span class="s2">&#34;</span><span class="nv">$LEAFMARK_ADMIN_API_TOKEN</span><span class="s2">&#34;</span>
+</span></span></code></pre><p>Review the effect of a draft in <strong>Observe</strong> mode before enabling blocking.</p>
+<h2 id="external-packs">External packs</h2>
+<p>Set <code>-tuning-packs</code> or <code>LEAFMARK_TUNING_PACKS</code> to the parent directory of
+the external packs. An external pack takes precedence over an embedded pack
+with the same ID. Each pack directory contains four files.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">pack.yaml
+</span></span><span class="line"><span class="cl">exclusions.conf
+</span></span><span class="line"><span class="cl">tests.yaml
+</span></span><span class="line"><span class="cl">README.md
+</span></span></code></pre><h2 id="create-a-draft-from-an-advisor-export">Create a draft from an Advisor export</h2>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning propose <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -input advisor-export.conf <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -out candidates/keycloak <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -id keycloak <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -name <span class="s2">&#34;Keycloak&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -stack <span class="s2">&#34;Keycloak 26&#34;</span>
+</span></span></code></pre><p>The command assigns rule IDs in the pack range and writes a draft manifest,
+exclusions and a test template. Add a representative false positive and test
+cases for requests that must remain blocked. Specify the external directory
+when verifying the draft to avoid testing the embedded copy.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark tuning verify -tuning-packs ./candidates -id keycloak
+</span></span></code></pre><h2 id="rule-id-ranges">Rule ID ranges</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuning packs</td>
+<td>10000–19999</td>
+</tr>
+<tr>
+<td>Promoted rules</td>
+<td>90000–99999</td>
+</tr>
+<tr>
+<td>OWASP CRS</td>
+<td>900000–999999</td>
+</tr>
+</tbody>
+</table>
+<p>The linter rejects IDs outside the pack range, broad rule removal without
+explicit authorisation in the manifest and actions other than exclusions.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/review-queue/"><span>Previous</span><b>Background analysis &amp; Review queue</b></a>
+        <a class="next" href="/docs/compliance-report/"><span>Next</span><b>Compliance reports</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#tuning-packs">Tuning packs</a></li><li class="lvl2"><a href="#install-or-remove-a-pack">Install or remove a pack</a></li><li class="lvl3"><a href="#command-line-examples">Command-line examples</a></li><li class="lvl2"><a href="#pack-status">Pack status</a></li><li class="lvl2"><a href="#install-a-draft">Install a draft</a></li><li class="lvl2"><a href="#external-packs">External packs</a></li><li class="lvl2"><a href="#create-a-draft-from-an-advisor-export">Create a draft from an Advisor export</a></li><li class="lvl2"><a href="#rule-id-ranges">Rule ID ranges</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading ModSecurity audit logs after a 403 — leafmark.io</title>
+  <meta name="description" content="Find the rule and field behind a 403 in ModSecurity v2 and v3 logs, and check why a JSON audit record might be missing the request body.">
+  <link rel="canonical" href="https://leafmark.io/guides/modsecurity-audit-logs-owasp-crs-tuning/">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#07110d">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="leafmark.io">
+  <meta property="og:title" content="Reading ModSecurity audit logs after a 403">
+  <meta property="og:description" content="Find the rule and field behind a 403 in ModSecurity v2 and v3 logs, and check why a JSON audit record might be missing the request body.">
+  <meta property="og:url" content="https://leafmark.io/guides/modsecurity-audit-logs-owasp-crs-tuning/">
+  <meta property="og:image" content="https://leafmark.io/assets/og.png?v=50">
+  <link rel="icon" href="../../assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=20261214rq">
+  <link rel="stylesheet" href="../guides.css?v=20261214a">
+</head>
+<body>
+<header class="site-header scrolled" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a class="active" href="/guides/" aria-current="page">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="guide-shell">
+  <div class="wrap">
+    <div class="guide-crumb"><a href="/guides/">← All guides</a> <span>/</span> <span>ModSecurity audit logs</span></div>
+
+    <article class="guide-article">
+      <h1>Reading ModSecurity audit logs after a 403</h1>
+      <div class="guide-meta">
+        <span>ModSecurity v2 &amp; v3</span>
+        <span>Apache · NGINX · ingress-nginx</span>
+        <span>OWASP CRS 4.x</span>
+        <span>Updated 18 Dec 2026</span>
+      </div>
+
+      <p>“I can save the draft as long as I leave the photo out.”</p>
+
+      <p>My first guess would be an upload limit. But in this example the photo is already in the media library. The browser never sends a file when you click Save. All it sends to <code>POST /backoffice/posts</code> is the title and the HTML from the editor, which now includes an <code>&lt;img&gt;</code> tag.</p>
+
+      <p>Here’s what I’d want to see side by side in staging. These are the decoded form fields from two saves of the same draft.</p>
+
+      <pre><code># 200
+title   = Workshop notes
+content = The finished bench.
+
+# 403
+title   = Workshop notes
+content = The finished bench. &lt;img src="/media/bench.jpg"&gt;</code></pre>
+
+      <p>That’s a small enough difference to reproduce without the editor. It also means we can leave request body logging off for now. We already know what we sent.</p>
+
+      <h2>What did ModSecurity see?</h2>
+
+      <p>Search the audit log for the failed save and you’ll probably land on <code>949110</code>, “Inbound Anomaly Score Exceeded”. You can get exactly the same message for a SQL injection match in a cookie. It tells you when CRS decided to block the request. The interesting bit is how the score got there.</p>
+
+      <p>In a native Apache audit log I’d scroll up through section H, staying inside the same transaction. With libmodsecurity v3 writing JSON, I use <code>jq</code> to pull out the messages for the editor route. I keep the transaction ID in the output because two saves can easily fall in the same second.</p>
+
+      <pre><code>jq -r '
+  .transaction
+  | select(.response.http_code == 403
+           and .request.method == "POST"
+           and .request.uri == "/backoffice/posts")
+  | .unique_id as $id
+  | .messages[]
+  | [$id, .details.ruleId, .message, .details.data, .details.match]
+  | @tsv
+' /var/log/modsec/audit.log</code></pre>
+
+      <p>Say the entry just above <code>949110</code> mentions <code>941160</code> and <code>ARGS:content</code>. Now the two views of the request line up. The field we changed in the browser is the one the HTML injection rule picked up.</p>
+
+      <p>I’d go down a different path if the match were on <code>REQUEST_HEADERS:Content-Type</code>. Some editors switch to multipart encoding as soon as you add an attachment. In that case I’d compare the headers on the two saves before spending any more time on the markup.</p>
+
+      <h2>Would the same HTML belong in the title?</h2>
+
+      <p>The editor gives us a useful test case for free. Both fields go to the same endpoint, but only the body of the post is supposed to contain HTML. If we put the image tag in the title, we still want to see that match.</p>
+
+      <p>That rules out <code>SecRuleRemoveById 941160</code>. It would silence the title match too, along with every other match for that rule across the site.</p>
+
+      <p>Before making an exception for <code>content</code>, I’d check how the application sanitises the HTML it renders. ModSecurity will skip this check for everything in the field, including markup someone submits directly without ever opening the editor.</p>
+
+      <p>Assuming the application handles that, this is the exclusion I’d load before CRS in staging.</p>
+
+      <pre><code># Exclude one target on the normalised editor path
+SecRule REQUEST_FILENAME "@streq /backoffice/posts" \
+  "id:90003,phase:1,pass,nolog,t:normalisePath,ctl:ruleRemoveTargetById=941160;ARGS:content"</code></pre>
+
+      <p>There’s a detail worth catching in review here. The rule compares the normalised path and never checks the HTTP method. If the application also accepts a PUT on that path, the exclusion applies there too.</p>
+
+      <p>After reloading, save the draft with the photo and reopen it. I’d want to see the photo still there. Then move the very same tag into <code>title</code>, leaving plain text in <code>content</code>, and save again.</p>
+
+      <p>It’s tempting to stop at the second 403. Look up that transaction once more. The line that tells us the exclusion did what we intended is <code>941160</code> matching <code>ARGS:title</code>.</p>
+
+      <h2>When you can’t reproduce the save</h2>
+
+      <p>Sometimes all you have is yesterday’s audit log. If the message includes only a fragment of the match and <code>request.body</code> is missing, changing the logging configuration will help with the next occurrence. It won’t recover the draft.</p>
+
+      <p>One easy detail to miss in a move from Apache to NGINX is the <code>I</code> in <code>SecAuditLogParts ABIJDEFHZ</code>. On ModSecurity v2 it records the body while leaving uploaded file contents out of multipart requests. With libmodsecurity v3 and JSON logging, <code>I</code> produces no output. You need <code>C</code> and request body access enabled.</p>
+
+      <div class="guide-note">
+        <strong>Before enabling body logging</strong>, check which forms submit passwords, tokens or personal information. Part <code>C</code> can record those values. Limit who can read the logs and decide how long to keep them.
+      </div>
+
+      <p>The configurations below log 4xx and 5xx responses except 404s. A rule can still flag a 404 for auditing.</p>
+
+      <h3>NGINX with libmodsecurity v3 and JSON logs</h3>
+      <pre><code>SecAuditEngine RelevantOnly
+SecAuditLogRelevantStatus "^(?:5|4(?!04))"
+SecAuditLogParts ABCFHZ
+SecAuditLogType Serial
+SecAuditLogFormat JSON
+SecAuditLog /var/log/modsec/audit.log</code></pre>
+
+      <h3>Kubernetes <code>ingress-nginx</code> ConfigMap</h3>
+          <p>For existing ingress-nginx installations, put the same directives in <code>modsecurity-snippet</code>. The project retired in March 2026 and no longer ships security fixes. Plan to migrate to a maintained controller.</p>
+      <pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+data:
+  enable-modsecurity: "true"
+  enable-owasp-modsecurity-crs: "true"
+  modsecurity-snippet: |
+    SecAuditEngine RelevantOnly
+    SecAuditLogRelevantStatus "^(?:5|4(?!04))"
+    SecAuditLogParts ABCFHZ
+    SecAuditLogType Serial
+    SecAuditLogFormat JSON
+    SecAuditLog /var/log/modsec/audit.log</code></pre>
+
+      <h3>Apache with ModSecurity v2 and serial logs</h3>
+      <p>Find the transaction between <code>--&lt;id&gt;-A--</code> and <code>--&lt;id&gt;-Z--</code>. Section H has the rule messages. B and F hold the request and response headers respectively. C includes the full request body, including uploaded files. Use I in place of C to omit file contents in v2.</p>
+
+      <pre><code>SecAuditEngine RelevantOnly
+SecAuditLogRelevantStatus "^(?:5|4(?!04))"
+SecAuditLogParts ABCFHZ
+SecAuditLogType Serial
+SecAuditLogFormat Native
+SecAuditLog /var/log/apache2/modsec_audit.log</code></pre>
+
+      <div class="guide-foot">
+        <p>leafmark Advisor groups repeated matches from Apache serial logs and NGINX JSON logs in the Review queue. Open a sample to verify the route and variable before exporting the exclusion as SecLang.</p>
+        <div class="guide-foot-links">
+          <a href="/modsecurity/">ModSecurity Advisor setup →</a>
+          <a href="/demo/#mode=advisor">Try Advisor mode in your browser →</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io · Built in the EU · No cookies, no analytics.</span>
+    <span style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="/">Home</a>
+      <a href="/guides/">All guides</a>
+      <a href="/modsecurity/">For ModSecurity</a>
+      <a href="/demo/">Interactive demo</a>
+    </span>
+  </div>
+</footer>
+<script>
+(function(){var t=document.querySelector('.nav-toggle'),n=document.getElementById('nav');if(t&&n)t.addEventListener('click',function(){t.setAttribute('aria-expanded',n.classList.toggle('open')?'true':'false');});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status — leafmark.io</title>
+  <meta name="description" content="Availability of the licence portal, request form, signing service and email notifications.">
+  <link rel="canonical" href="https://leafmark.io/status.html">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261211g">
+</head>
+<body>
+<header class="site-header scrolled">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap prose">
+    <p class="eyebrow">Status</p>
+    <h1>Licence service status</h1>
+    <p>These checks cover the services we operate. They do not monitor your installation or application.</p>
+    <p class="status-head"><span id="status-pill" class="status-pill checking">Checking</span><span id="status-time" class="muted"></span></p>
+    <p id="status-note" class="muted">Loading the latest report.</p>
+
+    <div class="card status-card">
+      <div id="components" class="status-components">
+        <p class="muted">Loading components…</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+<script>
+(function () {
+  const pill = document.getElementById('status-pill');
+  const time = document.getElementById('status-time');
+  const note = document.getElementById('status-note');
+  const comps = document.getElementById('components');
+
+  function label(s) {
+    return s === 'operational' ? 'Operational' : s === 'degraded' ? 'Degraded' : s === 'outage' ? 'Outage' : 'Checking';
+  }
+  function pillClass(s) {
+    return s === 'operational' ? 'ok' : s === 'degraded' ? 'warn' : s === 'outage' ? 'bad' : 'checking';
+  }
+  function row(c) {
+    const d = c.detail ? '<span class="muted">' + esc(c.detail) + '</span>' : '';
+    return '<div class="status-row"><div><strong>' + esc(c.name) + '</strong>' + d + '</div><span class="status-pill ' + pillClass(c.status) + '">' + label(c.status) + '</span></div>';
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('https://control.leafmark.io/status.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      const d = await r.json();
+      pill.textContent = label(d.status);
+      pill.className = 'status-pill ' + pillClass(d.status);
+      time.textContent = d.updated_at ? 'Updated ' + new Date(d.updated_at).toLocaleString() : '';
+      note.textContent = d.status === 'operational' ? 'All monitored services are operational.' : d.status === 'degraded' ? 'Some monitored services are degraded.' : 'A monitored service is unavailable.';
+      comps.innerHTML = (d.components || []).map(row).join('');
+    } catch (e) {
+      pill.textContent = 'Status feed unreachable';
+      pill.className = 'status-pill bad';
+      time.textContent = '';
+      note.textContent = 'Status information is unavailable. Check your connection or contact hello@leafmark.io for help with a licence request.';
+      comps.innerHTML = '<p class="muted">No component data.</p>';
+    }
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+<footer class="footer">
+  <div class="wrap footer-bottom" style="border-top:0;padding-top:26px">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span><a href="./">Back to leafmark.io</a></span>
+  </div>
+</footer>
+<script src="main.js" defer></script>
+</body>
+</html>

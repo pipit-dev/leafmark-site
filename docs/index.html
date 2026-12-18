@@ -1,0 +1,268 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — leafmark.io</title>
+  <meta name="description" content="Install, operate and verify the self-hosted leafmark Web Application Firewall.">
+  <link rel="canonical" href="https://leafmark.io/docs/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+</head>
+<body class="docs-body docs-home-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="docs-home">
+  <section class="wrap docs-hero">
+    <p class="eyebrow">Documentation</p>
+    <h1>Installing and operating leafmark</h1>
+    <p class="docs-lede">Learn how to deploy leafmark, configure Advisor or inline mode, manage rules and maintain your installation.</p>
+    <div class="docs-search-wrap docs-search-hero">
+      <label class="sr-only" for="docs-search-home">Search documentation</label>
+      <input id="docs-search-home" class="docs-search-input" type="search" placeholder="Search documentation" data-docs-search autocomplete="off">
+      <div class="docs-search-menu" hidden></div>
+    </div>
+  </section>
+  <section class="wrap docs-cards" aria-label="Documentation sections">
+    
+    <article class="docs-card">
+      <h2>Getting started</h2>
+      <ul>
+        
+        <li>
+          <a href="/docs/getting-started/">Installation and initial setup</a>
+          <span>Choose a deployment mode, install leafmark and create your first operator account.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/licence/">Licence management</a>
+          <span>Install or renew a licence, check its validity and see which features are available during evaluation.</span>
+        </li>
+        
+      </ul>
+    </article>
+    
+    <article class="docs-card">
+      <h2>Installation and upgrades</h2>
+      <ul>
+        
+        <li>
+          <a href="/docs/install-compose/">Docker Compose</a>
+          <span>Deploy leafmark on a single Docker host with persistent storage and optional TLS termination using Caddy.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/install-kubernetes/">Kubernetes</a>
+          <span>Install leafmark using Helm, configure persistent storage and route application traffic through the WAF.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/install-vm/">Linux virtual machine or server</a>
+          <span>Install the Linux binary, configure the upstream application and run leafmark as a systemd service.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/install-offline/">Offline installation</a>
+          <span>Install leafmark using the offline archive in environments without access to a container registry.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/upgrade/">Upgrades and rollback</a>
+          <span>Upgrade an existing installation, verify that it works correctly and restore the previous version if necessary.</span>
+        </li>
+        
+      </ul>
+    </article>
+    
+    <article class="docs-card">
+      <h2>Operations and maintenance</h2>
+      <ul>
+        
+        <li>
+          <a href="/docs/advisor/">Advisor mode</a>
+          <span>Investigate blocked requests using Coraza or ModSecurity (v2/v3) audit logs, validate proposed exclusions and export them in SecLang format.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/review-queue/">Background analysis &amp; Review queue</a>
+          <span>Group recurring false positives, flag traffic spikes, review idle exclusions and schedule weekly digests without a full-time WAF engineer.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/tuning-packs/">Tuning packs</a>
+          <span>Review, test, install and remove rule exclusions for supported applications and frameworks.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/compliance-report/">Compliance reports</a>
+          <span>Generate monthly PDF reports covering WAF activity, rule changes and resolution times for audits and supplier reviews.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/baseline/">Traffic baseline</a>
+          <span>Review changes in traffic patterns recorded during observe mode and export the results as a CSV file.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/backup-restore/">Backup and restore</a>
+          <span>Back up the database and rule files, restore an installation and verify that the restored instance works correctly.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/support/">Diagnostic support bundles</a>
+          <span>Generate a diagnostic archive and review its contents before sharing it with support.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/availability/">Availability and recovery</a>
+          <span>Configure stateless HA worker replicas for zero-downtime inline traffic, understand single-node restarts and plan for recovery.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/client-ip/">Client IP addresses</a>
+          <span>Configure trusted reverse proxies and verify that leafmark identifies the correct client IP address.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/data-handling/">Data storage and retention</a>
+          <span>Review what leafmark records, where it stores data, how long it retains records and how sensitive information is redacted.</span>
+        </li>
+        
+      </ul>
+    </article>
+    
+    <article class="docs-card">
+      <h2>Security</h2>
+      <ul>
+        
+        <li>
+          <a href="/docs/production-hardening/">Production hardening</a>
+          <span>Prepare the host, restrict console access and check Advisor or inline mode before going live.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/access-control/">Access-control matrix</a>
+          <span>Compare viewer and operator permissions and check who has access to leafmark.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/data-protection/">Data protection checklist</a>
+          <span>Review what leafmark records, how long you keep it and who receives a copy.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/verify/">Release verification</a>
+          <span>Check signatures and checksums and download the software bill of materials (SBOM) and build provenance.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/security-reporting/">Reporting a security issue</a>
+          <span>Find out what to include in a private report and how we respond.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+          <span>Check which release receives security fixes and how to request support for an older version.</span>
+        </li>
+        
+      </ul>
+    </article>
+    
+    <article class="docs-card">
+      <h2>Reference</h2>
+      <ul>
+        
+        <li>
+          <a href="/docs/configuration/">Configuration reference</a>
+          <span>Look up command-line options, environment variables and default values for the standalone installation.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/models/">Language model configuration</a>
+          <span>Configure local or hosted language models, manage usage quotas and review how request data is processed before being sent to a model.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/detection-evidence/">Detection test results</a>
+          <span>Review OWASP Core Rule Set regression tests, GoTestWAF results and the limitations of the test coverage.</span>
+        </li>
+        
+        <li>
+          <a href="/docs/performance/">Performance and latency</a>
+          <span>Review baseline inline latency measurements, hot-path resource bounds and how to benchmark leafmark on your own hardware.</span>
+        </li>
+        
+      </ul>
+    </article>
+    
+  </section>
+  <section class="wrap docs-cta">
+    <div>
+      <p class="eyebrow">Start here</p>
+      <h2>Try leafmark on your own infrastructure</h2>
+      <p>We review each request and email a free 30-day evaluation licence with installation instructions for your environment.</p>
+    </div>
+    <a class="btn btn-primary" href="https://signup.leafmark.io/">Request an evaluation licence</a>
+  </section>
+</main>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

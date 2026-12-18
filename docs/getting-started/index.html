@@ -1,0 +1,664 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and initial setup — leafmark docs</title>
+  <meta name="description" content="Choose a deployment mode, install leafmark and create your first operator account.">
+  <link rel="canonical" href="https://leafmark.io/docs/getting-started/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/" class="active" aria-current="page">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Getting started</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Getting started</p>
+      <h1>Installation and initial setup</h1>
+      <p class="docs-lede">Choose a deployment mode, install leafmark and create your first operator account.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#advisor-mode">Advisor mode</a></li><li class="lvl3"><a href="#try-advisor-locally-in-60-seconds">Try Advisor locally in 60 seconds</a></li><li class="lvl2"><a href="#inline-mode">Inline mode</a></li><li class="lvl2"><a href="#prerequisites">Prerequisites</a></li><li class="lvl3"><a href="#licence-requirements">Licence requirements</a></li><li class="lvl3"><a href="#try-it-locally-in-60-seconds">Try it locally in 60 seconds</a></li><li class="lvl3"><a href="#release-versions">Release versions</a></li><li class="lvl2"><a href="#docker--docker-compose">Docker &amp; Docker Compose</a></li><li class="lvl3"><a href="#prepare-the-data-directory">Prepare the data directory</a></li><li class="lvl3"><a href="#start-the-container">Start the container</a></li><li class="lvl3"><a href="#complete-the-installation">Complete the installation</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#linux-virtual-machine-or-server">Linux virtual machine or server</a></li><li class="lvl2"><a href="#managed-hosting-platforms">Managed hosting platforms</a></li><li class="lvl2"><a href="#first-run-setup">First-run setup</a></li><li class="lvl3"><a href="#1-retrieve-the-setup-token">1. Retrieve the setup token</a></li><li class="lvl3"><a href="#2-create-the-first-operator-account">2. Create the first operator account</a></li><li class="lvl3"><a href="#3-verify-the-installation">3. Verify the installation</a></li><li class="lvl2"><a href="#configure-your-reverse-proxy">Configure your reverse proxy</a></li><li class="lvl3"><a href="#caddy">Caddy</a></li><li class="lvl3"><a href="#nginx">nginx</a></li><li class="lvl3"><a href="#other-reverse-proxies-and-load-balancers">Other reverse proxies and load balancers</a></li><li class="lvl3"><a href="#verify-the-configuration">Verify the configuration</a></li><li class="lvl2"><a href="#enable-blocking">Enable blocking</a></li><li class="lvl3"><a href="#review-observed-traffic">Review observed traffic</a></li><li class="lvl3"><a href="#enable-enforcement">Enable enforcement</a></li><li class="lvl3"><a href="#verify-application-behaviour">Verify application behaviour</a></li><li class="lvl2"><a href="#installation-support">Installation support</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>leafmark supports two deployment modes. Choose the mode that matches your
+existing infrastructure and how you intend to use leafmark.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>When to use it</th>
+<th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Advisor</strong></td>
+<td>Investigate blocked requests and tune an existing Coraza or ModSecurity (v2/v3) installation.</td>
+<td>Access to Coraza JSON, ModSecurity v3 JSON or ModSecurity v2 serial audit logs.</td>
+</tr>
+<tr>
+<td><strong>Inline</strong></td>
+<td>Inspect incoming HTTP requests and block attacks before they reach your application.</td>
+<td>Network access to your application and control over how traffic is routed to it.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="advisor-mode">Advisor mode</h2>
+<p>Advisor reads audit logs from your existing WAF. You can investigate blocked
+requests, review proposed rule exclusions and export them in SecLang format.
+Your existing WAF continues to handle live traffic.</p>
+<p>Follow the <a href="/docs/advisor/#quick-start">Advisor installation and configuration guide</a>
+to get started.</p>
+<h3 id="try-advisor-locally-in-60-seconds">Try Advisor locally in 60 seconds</h3>
+<p>To see leafmark explain blocked requests before connecting your own WAF, run
+the self-contained Advisor demo stack. Save the file below in an empty
+directory as <code>compose.yaml</code> (the same file is also included in the
+<a href="/docs/install-offline/">offline archive</a> at <code>examples/demo-advisor/compose.yaml</code>):</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nt">services</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">init</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">busybox:1.36.1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;sh&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;-c&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;chown -R 65532:65532 /data &amp;&amp; chmod 777 /var/log/audit&#34;</span><span class="p">]</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">advisor-data:/data</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">advisor-audit:/var/log/audit</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;no&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">waf</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">owasp/modsecurity-crs:4.31.0-nginx-202612140612</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">BACKEND</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;http://app:80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">MODSEC_AUDIT_LOG</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/var/log/audit/audit.log&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">MODSEC_AUDIT_LOG_FORMAT</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;JSON&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">MODSEC_AUDIT_LOG_PARTS</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;ABCFHZ&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;127.0.0.1:8082:8080&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">advisor-audit:/var/log/audit</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">service_started</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">init</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">service_completed_successfully</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">app</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">traefik/whoami:v1.10.3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">expose</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">leafmark</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">registry.leafmark.io/leafmark:0.9.10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ROLE</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;advisor&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_ADDR</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;:8081&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADVISOR_FORMAT</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;modsec-json&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADVISOR_INPUT</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/var/log/audit/audit.log&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_DATA_DIR</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/data&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_USER</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;admin&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;leafmark-demo-password&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_SECURE_COOKIES</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;false&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;127.0.0.1:8083:8081&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">advisor-data:/data</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">advisor-audit:/var/log/audit:ro</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">init</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">service_completed_successfully</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">advisor-data</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">advisor-audit</span><span class="p">:</span><span class="w">
+</span></span></span></code></pre><p>This stack runs a ModSecurity v3 proxy (OWASP CRS 4.31.0) on port <code>8082</code> in
+front of an echo backend and leafmark in Advisor mode on port <code>8083</code>, reading
+the proxy's JSON audit log.</p>
+<p>Start the stack:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose up -d
+</span></span></code></pre><p>Send a normal request, a CMS false positive and a SQL injection payload to the
+proxy. Send the false positive twice so the Review queue groups it into a
+finding:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl -i http://127.0.0.1:8082/hello
+</span></span><span class="line"><span class="cl">curl -i -X POST http://127.0.0.1:8082/admin/posts <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -d <span class="s1">&#39;content=&lt;img src=&#34;/logo.png&#34;&gt;&#39;</span>
+</span></span><span class="line"><span class="cl">curl -i -X POST http://127.0.0.1:8082/admin/posts <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -d <span class="s1">&#39;content=&lt;img src=&#34;/logo.png&#34;&gt;&#39;</span>
+</span></span><span class="line"><span class="cl">curl -i --get --data-urlencode <span class="s2">&#34;q=&#39; OR 1=1 --&#34;</span> http://127.0.0.1:8082/search
+</span></span></code></pre><p>Open <a href="http://127.0.0.1:8083">http://127.0.0.1:8083</a> and sign in with <code>admin</code> / <code>leafmark-demo-password</code>
+(for local <code>127.0.0.1</code> evaluation only). On <strong>Traffic</strong>, select <strong>Why?</strong> on a
+<code>POST /admin/posts</code> entry to inspect rule <code>941160</code> and the matched field
+(<code>ARGS:content</code>). The ModSecurity proxy blocks the requests; leafmark only
+reads its audit log and does not block traffic or change the WAF's rules.</p>
+<p>Open <strong>Review queue</strong> (select <strong>Run analysis now</strong> if the list is empty) to see
+the two <code>/admin/posts</code> hits grouped as a possible false positive. Open the
+finding, paste the exclusion below into the rule box and select <strong>Export
+SecLang</strong> to copy it to your clipboard and mark the finding exported:</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">SecRule</span> REQUEST_FILENAME <span class="s2">&#34;@beginsWith /admin/posts&#34;</span> <span class="s2">&#34;id:90001,phase:1,pass,nolog,t:normalisePath,ctl:ruleRemoveTargetById=941160;ARGS:content&#34;</span>
+</span></span></code></pre><p>The demo does not configure a language model. Connect one under <strong>LLM</strong> to use
+<strong>Draft with model</strong>; see <a href="/docs/models/">Language model configuration</a>. Because
+this stack uses ports <code>8082</code> and <code>8083</code>, it can run alongside the inline demo
+on <code>8080</code> and <code>8081</code>.</p>
+<p>When you finish, remove the demo stack and its volumes:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose down -v
+</span></span></code></pre><h2 id="inline-mode">Inline mode</h2>
+<p>In inline mode, leafmark operates as a reverse proxy between your existing
+ingress or load balancer and your application.</p>
+<p><strong>Request flow</strong></p>
+<p><code>Reverse proxy or load balancer → leafmark → Application</code></p>
+<p>The remainder of this guide covers inline installation, initial configuration
+and verification.</p>
+<p><strong>Language model integration is optional in both modes.</strong></p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before going live, complete the <a href="/docs/production-hardening/">production hardening checks</a>.</p>
+<p>Before installing leafmark in inline mode, make sure you have the following.</p>
+<ul>
+<li><strong>Deployment environment</strong> — A Linux host running Docker, a Linux virtual
+machine or server, or a Kubernetes cluster.</li>
+<li><strong>Persistent storage</strong> — Storage for the database, configuration files and
+rule changes.</li>
+<li><strong>Application URL</strong> — An upstream address that leafmark can reach directly.
+Do not use a public URL that routes requests back through leafmark.</li>
+<li><strong>Admin console access</strong> — A private network connection, SSH tunnel or
+Kubernetes port forwarding.</li>
+</ul>
+<h3 id="licence-requirements">Licence requirements</h3>
+<p>You can evaluate leafmark for 30 days <strong>without a signup or licence file</strong>.
+Pull the image or binary and start immediately; the evaluation period begins
+when the instance starts for the first time.</p>
+<p>For a licensed installation (or a signed evaluation file for an air-gapped
+environment), supply a signed <code>leafmark.lic</code> file or its contents. See
+<a href="/docs/licence/">Licence management</a> for installation and renewal instructions.</p>
+<h3 id="try-it-locally-in-60-seconds">Try it locally in 60 seconds</h3>
+<p>To see leafmark block an attack and explain a false positive before connecting
+your own application, run the self-contained inline demo stack. Save the file
+below in an empty directory as <code>compose.yaml</code> (the same file is also included
+in the <a href="/docs/install-offline/">offline archive</a> at <code>examples/demo/compose.yaml</code>):</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nt">services</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">init</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">busybox:1.36.1</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&#34;sh&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;-c&#34;</span><span class="p">,</span><span class="w"> </span><span class="s2">&#34;chown -R 65532:65532 /data&#34;</span><span class="p">]</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">demo-data:/data</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;no&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">leafmark</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">registry.leafmark.io/leafmark:0.9.10</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_LISTEN</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;:8080&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_ADDR</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;:8081&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_UPSTREAM</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;http://app:80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_MODE</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;block&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_DATA_DIR</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;/data&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_USER</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;admin&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;leafmark-demo-password&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">LEAFMARK_ADMIN_SECURE_COOKIES</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;false&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;127.0.0.1:8080:8080&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;127.0.0.1:8081:8081&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">demo-data:/data</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">service_started</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">init</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l">service_completed_successfully</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">app</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">traefik/whoami:v1.10.3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">expose</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;80&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">demo-data</span><span class="p">:</span><span class="w">
+</span></span></span></code></pre><p>This stack runs leafmark in block mode on port <code>8080</code> in front of an echo
+backend, with the admin console on port <code>8081</code>.</p>
+<p>Start the stack:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose up -d
+</span></span></code></pre><p>Send a normal request, a CMS false positive and a SQL injection payload. Send
+the false positive twice so the Review queue groups it into a finding:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl -i http://127.0.0.1:8080/hello
+</span></span><span class="line"><span class="cl">curl -i -X POST http://127.0.0.1:8080/admin/posts <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -d <span class="s1">&#39;content=&lt;img src=&#34;/logo.png&#34;&gt;&#39;</span>
+</span></span><span class="line"><span class="cl">curl -i -X POST http://127.0.0.1:8080/admin/posts <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -d <span class="s1">&#39;content=&lt;img src=&#34;/logo.png&#34;&gt;&#39;</span>
+</span></span><span class="line"><span class="cl">curl -i --get --data-urlencode <span class="s2">&#34;q=&#39; OR 1=1 --&#34;</span> http://127.0.0.1:8080/search
+</span></span></code></pre><p>Open <a href="http://127.0.0.1:8081">http://127.0.0.1:8081</a> and sign in with <code>admin</code> / <code>leafmark-demo-password</code>
+(for local <code>127.0.0.1</code> evaluation only). On <strong>Traffic</strong>, select <strong>Why?</strong> on a
+<code>POST /admin/posts</code> entry to inspect rule <code>941160</code> and the matched field
+(<code>ARGS:content</code>).</p>
+<p><img src="/assets/console-traffic.png?v=50" alt="leafmark Traffic console showing request metrics, traffic volume, top offenders and an expanded Why? rule inspection panel"></p>
+<p>Open <strong>Review queue</strong> (select <strong>Run analysis now</strong> if the list is empty) to see
+the two <code>/admin/posts</code> hits grouped as a possible false positive. Open the
+finding, paste the exclusion below into the rule box and select <strong>Promote
+exclusion</strong> to validate and apply it to the live WAF:</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">SecRule</span> REQUEST_FILENAME <span class="s2">&#34;@beginsWith /admin/posts&#34;</span> <span class="s2">&#34;id:90001,phase:1,pass,nolog,t:normalisePath,ctl:ruleRemoveTargetById=941160;ARGS:content&#34;</span>
+</span></span></code></pre><p>Re-run the <code>/admin/posts</code> and <code>/search</code> <code>curl</code> commands above: <code>/admin/posts</code>
+now returns <code>200 OK</code>, while the SQL injection payload on <code>/search</code> still
+returns <code>403 Forbidden</code>.</p>
+<p>The demo does not configure a language model. Connect one under <strong>LLM</strong> to use
+<strong>Draft with model</strong>; see <a href="/docs/models/">Language model configuration</a>.</p>
+<p>When you finish, remove the demo stack and its volumes:</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose down -v
+</span></span></code></pre><h3 id="release-versions">Release versions</h3>
+<p>The examples in this guide use release <code>v0.9.10</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Release tag</td>
+<td><code>v0.9.10</code></td>
+</tr>
+<tr>
+<td>Container image</td>
+<td><code>0.9.10</code></td>
+</tr>
+<tr>
+<td>Helm chart</td>
+<td><code>0.9.10</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use the same release version for all deployment components.
+<a href="/docs/verify/">Verify the release</a> before installation.</p>
+<h2 id="docker--docker-compose">Docker &amp; Docker Compose</h2>
+<p>If you use Docker Compose, follow the <a href="/docs/install-compose/">Docker Compose installation guide</a>.</p>
+<p>To run leafmark as a standalone container, complete the following steps on
+the Docker host.</p>
+<h3 id="prepare-the-data-directory">Prepare the data directory</h3>
+<p>The container runs as a non-root user with UID and GID <code>65532</code>. Create a
+directory on the host for the database, rule files and licence.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">sudo install -d -o <span class="m">65532</span> -g <span class="m">65532</span> -m <span class="m">0750</span> /srv/leafmark
+</span></span></code></pre><p>If you have a licence file, copy it into the data directory. Skip this step
+for a 30-day evaluation without a licence.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">sudo install -o <span class="m">65532</span> -g <span class="m">65532</span> -m <span class="m">0640</span> leafmark.lic /srv/leafmark/leafmark.lic
+</span></span></code></pre><h3 id="start-the-container">Start the container</h3>
+<p>This example assumes your application runs on the Docker host and accepts
+connections from the Docker bridge on port <code>3000</code>. The container connects
+to the host using <code>host.docker.internal</code>. If the application listens only
+on <code>127.0.0.1</code>, the container cannot reach it.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker run -d --name leafmark <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --restart unless-stopped <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --add-host<span class="o">=</span>host.docker.internal:host-gateway <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -p 127.0.0.1:8080:8080 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -p 127.0.0.1:8081:8081 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -v /srv/leafmark:/data <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -e <span class="nv">LEAFMARK_UPSTREAM</span><span class="o">=</span>http://host.docker.internal:3000 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -e <span class="nv">LEAFMARK_MODE</span><span class="o">=</span>observe <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -e <span class="nv">LEAFMARK_ADMIN_SECURE_COOKIES</span><span class="o">=</span><span class="nb">false</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  registry.leafmark.io/leafmark:0.9.10 <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -data-dir<span class="o">=</span>/data -listen<span class="o">=</span>:8080 -admin<span class="o">=</span>:8081
+</span></span></code></pre><p>The container starts in <strong>Observe</strong> mode. Docker publishes both ports on
+the host’s loopback address (<code>127.0.0.1</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>8080</code></td>
+<td>Application traffic</td>
+</tr>
+<tr>
+<td><code>8081</code></td>
+<td>Admin console</td>
+</tr>
+</tbody>
+</table>
+<p>The example uses HTTP for local console access or an SSH tunnel. If you
+configure HTTPS for the console, set <code>LEAFMARK_ADMIN_SECURE_COOKIES=true</code>.</p>
+<h3 id="complete-the-installation">Complete the installation</h3>
+<p>Retrieve the initial setup token from the container logs.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker logs leafmark 2&gt;<span class="p">&amp;</span><span class="m">1</span> <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre><p>Continue with <a href="#first-run-setup">First-run setup</a>.</p>
+<h2 id="kubernetes">Kubernetes</h2>
+<p>Install leafmark using the Helm chart. The chart deploys a single leafmark
+pod as a StatefulSet, with persistent storage enabled by default.</p>
+<p>The chart creates two Kubernetes Services. The examples use <code>leafmark</code> as
+both the release name and the namespace.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Default port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>leafmark-data</code></td>
+<td><code>8080</code></td>
+<td>Receives application traffic from the Ingress.</td>
+</tr>
+<tr>
+<td><code>leafmark-admin</code></td>
+<td><code>8081</code></td>
+<td>Provides access to the admin console and API.</td>
+</tr>
+</tbody>
+</table>
+<p>Configure your application’s Kubernetes Service as the upstream destination.
+Route incoming application traffic through <code>leafmark-data</code> and keep
+<code>leafmark-admin</code> private.</p>
+<p>Use <code>kubectl port-forward</code> to access the admin console from your workstation.</p>
+<p>Follow the <a href="/docs/install-kubernetes/">Kubernetes installation guide</a> for Helm
+configuration, installation and initial setup.</p>
+<p><a id="linux-vm-or-server"></a></p>
+<h2 id="linux-virtual-machine-or-server">Linux virtual machine or server</h2>
+<p>You can install leafmark directly on a Linux host and manage it as a systemd
+service. Docker and Kubernetes are not required.</p>
+<p>The installation example assumes that the application and reverse proxy run
+on the same host as leafmark.</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3000</code></td>
+<td>Upstream application</td>
+</tr>
+<tr>
+<td><code>8080</code></td>
+<td>leafmark reverse proxy</td>
+</tr>
+<tr>
+<td><code>8081</code></td>
+<td>Admin console and API</td>
+</tr>
+</tbody>
+</table>
+<p>Your existing reverse proxy terminates TLS and forwards application requests
+to leafmark.</p>
+<p>Follow the <a href="/docs/install-vm/">Linux installation guide</a> to install the binary,
+configure the service and verify the deployment.</p>
+<p><a id="managed-platforms"></a></p>
+<h2 id="managed-hosting-platforms">Managed hosting platforms</h2>
+<p>To run leafmark inline, your hosting platform must support all of the following.</p>
+<ul>
+<li>Running a container with persistent storage.</li>
+<li>Routing incoming application traffic through leafmark.</li>
+<li>Providing private access to the admin console.</li>
+<li>Connecting directly to the upstream application.</li>
+</ul>
+<p>If your platform cannot meet these requirements, deploy leafmark on a
+separate Linux host or Kubernetes cluster with network access to your
+application.</p>
+<h2 id="first-run-setup">First-run setup</h2>
+<p>You need a setup token to create the first operator account. If you supplied
+a token using <code>-setup-token</code> or <code>LEAFMARK_SETUP_TOKEN</code>, use that value and
+continue to step 2. Otherwise, leafmark generates a token on first start.</p>
+<h3 id="1-retrieve-the-setup-token">1. Retrieve the setup token</h3>
+<p>Use the command for your deployment method. Copy the value of the <code>token</code>
+field from the log entry.</p>
+<p><strong>Docker</strong></p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker logs leafmark 2&gt;<span class="p">&amp;</span><span class="m">1</span> <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre><p><strong>Kubernetes</strong></p>
+<p>The example uses <code>leafmark</code> as both the namespace and the Helm release name.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">kubectl -n leafmark logs statefulset/leafmark <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre><p><strong>Linux with systemd</strong></p>
+<pre class="chroma"><code><span class="line"><span class="cl">sudo journalctl -u leafmark -b <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre><p>If you started the binary directly, check the terminal output.</p>
+<h3 id="2-create-the-first-operator-account">2. Create the first operator account</h3>
+<ol>
+<li>Open <a href="http://127.0.0.1:8081/setup">http://127.0.0.1:8081/setup</a> on the host, through an SSH tunnel or
+using Kubernetes port forwarding. For HTTPS, append <code>/setup</code> to the
+console’s private URL.</li>
+<li>Enter the setup token.</li>
+<li>Enter your email address, then choose and confirm a password of at least
+10 characters. Your name is optional.</li>
+<li>Select <strong>Create operator</strong>.</li>
+</ol>
+<p>leafmark signs you in automatically. The setup page is no longer available
+once the first account exists.</p>
+<h3 id="3-verify-the-installation">3. Verify the installation</h3>
+<p>Confirm that leafmark is running in <strong>Observe</strong> mode. On Kubernetes, forward
+the <a href="/docs/install-kubernetes/#first-run-setup">application traffic port</a> in a
+second terminal before running the test.</p>
+<p>Send a request through leafmark to a known application endpoint. Replace
+<code>www.example.com</code> with your application’s host name and <code>/</code> with a path
+that serves a page.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">curl -i -H <span class="s1">&#39;Host: www.example.com&#39;</span> http://127.0.0.1:8080/
+</span></span></code></pre><p>Check that the application returns the expected response and that the request
+counter increases in the admin console. Leave leafmark in <strong>Observe</strong> mode.</p>
+<p>By default, <strong>Traffic</strong> lists only flagged requests. A request can increase
+the counter without appearing in the event list.</p>
+<p>Continue with <a href="#existing-reverse-proxy">reverse proxy configuration</a> before
+enabling blocking.</p>
+<p><a id="existing-reverse-proxy"></a></p>
+<h2 id="configure-your-reverse-proxy">Configure your reverse proxy</h2>
+<p>After verifying the installation, configure your reverse proxy or load
+balancer to forward application traffic to leafmark.</p>
+<p>These examples assume that the reverse proxy terminates TLS and runs on
+the same host as leafmark.</p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application traffic</td>
+<td><code>127.0.0.1:8080</code></td>
+</tr>
+<tr>
+<td>Admin console and API</td>
+<td><code>127.0.0.1:8081</code></td>
+</tr>
+</tbody>
+</table>
+<p>Keep the admin console private. If the reverse proxy and leafmark run on
+separate hosts or in separate containers, use a reachable private address
+or service name instead of <code>127.0.0.1</code>.</p>
+<h3 id="caddy">Caddy</h3>
+<p>Update the site configuration to forward requests to leafmark. Replace
+<code>www.example.com</code> with your application’s host name.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="gh">www.example.com</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">reverse_proxy</span> <span class="n">127.0.0.1</span><span class="p">:</span><span class="mi">8080</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre><h3 id="nginx">nginx</h3>
+<p>Update the <code>location</code> block in your application’s existing <code>server</code> block.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="k">location</span> <span class="s">/</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kn">proxy_pass</span> <span class="s">http://127.0.0.1:8080</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kn">proxy_set_header</span> <span class="s">Host</span> <span class="nv">$host</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kn">proxy_set_header</span> <span class="s">X-Forwarded-For</span> <span class="nv">$proxy_add_x_forwarded_for</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kn">proxy_set_header</span> <span class="s">X-Forwarded-Proto</span> <span class="nv">$scheme</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre><p><a id="other-proxies"></a></p>
+<h3 id="other-reverse-proxies-and-load-balancers">Other reverse proxies and load balancers</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traefik</td>
+<td>Set the service URL to the leafmark application listener. Preserve the original host and forwarding headers.</td>
+</tr>
+<tr>
+<td>Apache HTTP Server</td>
+<td>Set <code>ProxyPreserveHost On</code> and <code>ProxyPass / http://127.0.0.1:8080/</code> in the virtual host.</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>Forward requests to the private application listener on port <code>8080</code>. If you use <code>/readyz</code> for health checks, send those checks privately to the admin port (<code>8081</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verify-the-configuration">Verify the configuration</h3>
+<p>Open a page using your application’s public URL. Check that the page loads
+and that the request counter in the leafmark console increases. By default,
+only flagged requests appear in <strong>Traffic</strong>.</p>
+<p>See <a href="/docs/client-ip/">Client IP addresses</a> to configure trusted proxies and
+verify the client address recorded by leafmark.</p>
+<h2 id="enable-blocking">Enable blocking</h2>
+<p>leafmark starts in <strong>Observe</strong> mode by default. Before enabling blocking,
+review a representative sample of application traffic and confirm that
+legitimate requests are handled correctly.</p>
+<h3 id="review-observed-traffic">Review observed traffic</h3>
+<ol>
+<li>Open <strong>Traffic</strong> and filter by <strong>Would block</strong>.</li>
+<li>Select <strong>Why?</strong> to inspect each match.</li>
+<li>Review the <a href="/docs/baseline/">traffic baseline</a> for unexpected changes in
+application behaviour.</li>
+<li>Investigate potential false positives and validate any proposed rule
+exclusions.</li>
+<li>Test common application workflows, including authentication, form
+submissions and file uploads.</li>
+</ol>
+<p>Include less frequent operations, such as scheduled imports and
+administrative tasks, in your review.</p>
+<h3 id="enable-enforcement">Enable enforcement</h3>
+<p>Once you have completed the review, select <strong>Block</strong> in the WAF controls
+on the dashboard. Coraza then enforces the active rules on incoming requests.</p>
+<h3 id="verify-application-behaviour">Verify application behaviour</h3>
+<p>Repeat the workflows you tested in <strong>Observe</strong> mode. Review blocked requests
+in the console and confirm that legitimate operations still work as expected.</p>
+<p>If you need to investigate further, select <strong>Observe</strong> on the dashboard.</p>
+<h2 id="installation-support">Installation support</h2>
+<p>For assistance, email <a href="mailto:hello@leafmark.io">hello@leafmark.io</a> and
+include the following information.</p>
+<ul>
+<li>Deployment environment and installation method</li>
+<li>Installed leafmark version</li>
+<li>Deployment mode (Advisor or inline)</li>
+<li>Reverse proxy or load balancer</li>
+<li>Where TLS termination takes place</li>
+<li>A description of the issue</li>
+</ul>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <span></span>
+        <a class="next" href="/docs/licence/"><span>Next</span><b>Licence management</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#advisor-mode">Advisor mode</a></li><li class="lvl3"><a href="#try-advisor-locally-in-60-seconds">Try Advisor locally in 60 seconds</a></li><li class="lvl2"><a href="#inline-mode">Inline mode</a></li><li class="lvl2"><a href="#prerequisites">Prerequisites</a></li><li class="lvl3"><a href="#licence-requirements">Licence requirements</a></li><li class="lvl3"><a href="#try-it-locally-in-60-seconds">Try it locally in 60 seconds</a></li><li class="lvl3"><a href="#release-versions">Release versions</a></li><li class="lvl2"><a href="#docker--docker-compose">Docker &amp; Docker Compose</a></li><li class="lvl3"><a href="#prepare-the-data-directory">Prepare the data directory</a></li><li class="lvl3"><a href="#start-the-container">Start the container</a></li><li class="lvl3"><a href="#complete-the-installation">Complete the installation</a></li><li class="lvl2"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#linux-virtual-machine-or-server">Linux virtual machine or server</a></li><li class="lvl2"><a href="#managed-hosting-platforms">Managed hosting platforms</a></li><li class="lvl2"><a href="#first-run-setup">First-run setup</a></li><li class="lvl3"><a href="#1-retrieve-the-setup-token">1. Retrieve the setup token</a></li><li class="lvl3"><a href="#2-create-the-first-operator-account">2. Create the first operator account</a></li><li class="lvl3"><a href="#3-verify-the-installation">3. Verify the installation</a></li><li class="lvl2"><a href="#configure-your-reverse-proxy">Configure your reverse proxy</a></li><li class="lvl3"><a href="#caddy">Caddy</a></li><li class="lvl3"><a href="#nginx">nginx</a></li><li class="lvl3"><a href="#other-reverse-proxies-and-load-balancers">Other reverse proxies and load balancers</a></li><li class="lvl3"><a href="#verify-the-configuration">Verify the configuration</a></li><li class="lvl2"><a href="#enable-blocking">Enable blocking</a></li><li class="lvl3"><a href="#review-observed-traffic">Review observed traffic</a></li><li class="lvl3"><a href="#enable-enforcement">Enable enforcement</a></li><li class="lvl3"><a href="#verify-application-behaviour">Verify application behaviour</a></li><li class="lvl2"><a href="#installation-support">Installation support</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

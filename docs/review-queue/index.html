@@ -1,0 +1,350 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Background analysis &amp; Review queue — leafmark docs</title>
+  <meta name="description" content="Group recurring false positives, flag traffic spikes, review idle exclusions and schedule weekly digests without a full-time WAF engineer.">
+  <link rel="canonical" href="https://leafmark.io/docs/review-queue/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/" class="active" aria-current="page">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Operations and maintenance</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Operations and maintenance</p>
+      <h1>Background analysis &amp; Review queue</h1>
+      <p class="docs-lede">Group recurring false positives, flag traffic spikes, review idle exclusions and schedule weekly digests without a full-time WAF engineer.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#what-appears-in-the-review-queue">What appears in the Review queue</a></li><li class="lvl2"><a href="#historical-context-transparency">Historical context transparency</a></li><li class="lvl2"><a href="#find-a-request-group">Find a request group</a></li><li class="lvl2"><a href="#recording-operator-decisions">Recording operator decisions</a></li><li class="lvl2"><a href="#optional-model-investigation-and-replay">Optional model investigation and replay</a></li><li class="lvl2"><a href="#preview-impact">Preview impact</a></li><li class="lvl3"><a href="#test-a-rule-without-a-finding">Test a rule without a finding</a></li><li class="lvl3"><a href="#test-a-proposed-rule-in-the-queue">Test a proposed rule in the queue</a></li><li class="lvl3"><a href="#reading-the-results">Reading the results</a></li><li class="lvl2"><a href="#scheduled-digests-and-alerts">Scheduled digests and alerts</a></li><li class="lvl2"><a href="#configuration-and-retention">Configuration and retention</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Most engineering teams do not have a full-time WAF engineer watching firewall
+logs every day. leafmark runs deterministic background analysis on your own
+infrastructure and groups related WAF matches into a <strong>Review queue</strong>, so your
+team can handle a short list of prioritized findings instead of sifting through
+thousands of raw events.</p>
+<p>Background analysis runs out of band (every 15 minutes by default), never
+modifies production rules automatically and works without a language model.</p>
+<p><img src="/assets/console-review.png?v=50" alt="leafmark Review queue showing grouped findings, historical context badges, guided SecLang drafting with Coraza replay validation and operator decision tracking"></p>
+<h2 id="what-appears-in-the-review-queue">What appears in the Review queue</h2>
+<table>
+<thead>
+<tr>
+<th>Finding type</th>
+<th>What it catches</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Possible false positives</strong> (<code>fp_cluster</code>)</td>
+<td>Recurring blocked or would-block requests grouped by host, HTTP method, normalized route, primary OWASP CRS rule and matched field. Single-hit probes to common scanner paths are filtered out automatically.</td>
+<td>High, Medium or Low based on baseline correlation, distinct client addresses and volume</td>
+</tr>
+<tr>
+<td><strong>Traffic spikes</strong> (<code>rule_spike</code>)</td>
+<td>Route-and-rule matches in the last 24 hours that significantly exceed the trailing 7-day daily average (requires at least 3 prior days of hourly history).</td>
+<td>High or Medium</td>
+</tr>
+<tr>
+<td><strong>Exclusions due for review</strong> (<code>exclusion_review</code>)</td>
+<td>Active promoted exclusions with zero recorded matches across the review window (default 60 days). Displayed as a review prompt with the observation start date — never deleted automatically, because infrequent or seasonal jobs may still depend on them.</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<h2 id="historical-context-transparency">Historical context transparency</h2>
+<p>Every finding shows how much historical context was available when it was
+created:</p>
+<ul>
+<li><strong>Sufficient context:</strong> Allowed traffic has been observed for this route in
+the <a href="/docs/baseline/">traffic baseline</a>.</li>
+<li><strong>Limited context:</strong> Either the route has not yet accumulated enough allowed
+traffic, or the instance is running in <a href="/docs/advisor/">Advisor mode</a> where the
+upstream WAF exports only blocked audit logs.</li>
+<li><strong>No historical data:</strong> No baseline data is available for this route yet.
+Review sample requests directly before making rule changes.</li>
+</ul>
+<h2 id="find-a-request-group">Find a request group</h2>
+<p>The queue opens with active findings. Choose <strong>All findings</strong> to include
+resolved, dismissed and snoozed items. Filter by type and priority or search
+for a host, route, rule ID, field or owner. Search runs across all findings
+that match the filters, including those on other pages.</p>
+<p>Choose 10, 25 or 50 findings per page. Open a finding to inspect it, then
+select <strong>Back to queue</strong> to return to the same page. <strong>Clear filters</strong>
+restores the active queue and clears the search.</p>
+<h2 id="recording-operator-decisions">Recording operator decisions</h2>
+<p>Open any finding in the <strong>Review queue</strong> tab to inspect its summary, sample
+request, historical context and full decision timeline.</p>
+<p>Workflow status and operator classification are tracked separately:</p>
+<ul>
+<li><strong>Status:</strong> <code>Open</code>, <code>Under review</code>, <code>Resolved</code>, <code>Dismissed</code> (plus optional
+snooze for 1, 7 or 30 days)</li>
+<li><strong>Classification:</strong> <code>Unclassified</code>, <code>Confirmed false positive</code>,
+<code>Confirmed security event</code>, <code>Expected behaviour</code></li>
+<li><strong>Resolution:</strong> <code>Configuration updated</code>, <code>Exclusion exported</code>,
+<code>No change required</code>, <code>Other</code></li>
+<li><strong>Owner &amp; notes:</strong> Assign an owner and record context (for example,
+confirmation from the application team).</li>
+</ul>
+<p>Every decision is written to the finding's immutable history and to the main
+admin audit log. Subsequent background passes update live hit counts without
+overwriting operator decisions. Resolved decisions are summarized automatically
+in the <a href="/docs/compliance-report/">monthly compliance report</a>.</p>
+<h2 id="optional-model-investigation-and-replay">Optional model investigation and replay</h2>
+<p>Background analysis works with no language model configured. If you connect a
+local or hosted <a href="/docs/models/">language model</a>:</p>
+<ul>
+<li><strong>Manual mode (default when a model is configured):</strong> Background passes make
+zero model calls. Open any finding, choose <strong>Auto analyze</strong>, <strong>Draft exclusion
+rule</strong> or <strong>Draft blocking rule</strong>, add optional operator guidance if needed,
+and click <strong>Draft with model</strong> to generate a narrow SecLang rule and run
+Coraza replay validation against the built-in corpus and recent clean traffic.</li>
+<li><strong>Auto mode:</strong> Background passes automatically investigate top unanalyzed
+<code>High</code> and <code>Medium</code> possible false positives, capped at
+<code>-triage-llm-max-per-hour</code> (default <code>5</code> calls per hour, persisted across
+restarts) and subject to your monthly quota.</li>
+<li><strong>Editing and applying a rule:</strong> You can edit the drafted SecLang rule inline
+(or write one directly) before clicking <strong>Promote rule</strong> / <strong>Promote
+exclusion</strong> (inline mode) to validate and activate it in <code>promoted.conf</code>, or
+<strong>Export SecLang</strong> (Advisor mode) to copy the rule for your own deployment
+pipeline. Every promoted rule can also be edited or deleted individually in
+the <strong>Rules</strong> tab.</li>
+</ul>
+<h2 id="preview-impact">Preview impact</h2>
+<p>Use a preview to check which saved requests a proposed rule would allow or
+block. For example, before you exempt an editor field, check whether the
+exemption would also allow other requests that the current rules block.</p>
+<p>Enable <code>-historical-preview</code> or set <code>LEAFMARK_HISTORICAL_PREVIEW=true</code> and
+restart leafmark. The feature is off by default. It runs on a single inline
+or Advisor instance.</p>
+<h3 id="test-a-rule-without-a-finding">Test a rule without a finding</h3>
+<ol>
+<li>Sign in as an operator and open <strong>Simulator</strong>.</li>
+<li>Choose a host from the most recent 100 captures or enter a host name
+without a URL scheme or path.</li>
+<li>Paste one SecLang rule, choose a time range and select <strong>Run simulation</strong>.</li>
+</ol>
+<p>The simulator cannot apply a change. Starting a new run replaces your
+previous preview, including one you started in the Review queue.</p>
+<h3 id="test-a-proposed-rule-in-the-queue">Test a proposed rule in the queue</h3>
+<ol>
+<li>Sign in as an operator and open a finding in <strong>Review queue</strong>.</li>
+<li>Review the proposed rule or enter one in the editor. You can test one
+exclusion or blocking rule at a time. Reviews of existing exclusions
+do not support previews.</li>
+<li>Choose the last hour, 24 hours or seven days and select <strong>Preview impact</strong>.
+The preview uses the host on the finding.</li>
+<li>Check how many records leafmark could compare. Review newly allowed
+and newly blocked requests first. Expand a request to see the original
+verdict and the rule IDs that matched in each run. Select <strong>Find in Traffic</strong>
+to inspect the saved request.</li>
+</ol>
+<p>Leafmark runs each request twice in separate local Coraza engines, first
+with the current policy and then with the draft added. Neither run sends
+requests to the application or a model. In observe mode, a block means
+the rule would have stopped the request if enforcement were on. Applying
+or exporting the rule remains a separate step. Run the preview again if
+you edit the draft or the active policy changes.</p>
+<h3 id="reading-the-results">Reading the results</h3>
+<p>The original verdict can differ from the first run if rules have changed
+since capture. In Advisor mode, the reference is leafmark's local Coraza
+configuration. An audit log cannot reproduce the external WAF's configuration.</p>
+<p>The preview covers request inspection only. It supports standard leafmark
+rules, recognised tuning packs and supported promoted rules. Custom
+directives may prevent a comparison. Leafmark skips older records without
+replay metadata, incomplete bodies and other requests it cannot reconstruct.
+For submissions in Advisor logs, the recorded body must match the declared
+content length.</p>
+<p>By default, retained traffic may contain only flagged requests. If the
+preview contains no allowed traffic, it cannot tell you how often a new
+rule would interrupt ordinary use. A result with no comparable requests
+is inconclusive. Check skipped, failed and unprocessed counts before
+drawing conclusions from a partial run.</p>
+<h2 id="scheduled-digests-and-alerts">Scheduled digests and alerts</h2>
+<p>Configure periodic summaries so your team stays informed without remembering to
+check the console:</p>
+<ul>
+<li><strong>Scheduled digests:</strong> Set <code>-triage-digest=weekly</code> (or <code>daily</code>) and
+<code>-triage-digest-to=security@example.com,platform@example.com</code> (uses your
+configured SMTP or Resend mailer, or falls back to <code>-alert-webhook</code>).</li>
+<li><strong>High-priority alerts:</strong> When <code>-alert-webhook</code> is configured, newly detected
+<code>High</code>-priority findings send a single deduplicated webhook notification.</li>
+</ul>
+<h2 id="configuration-and-retention">Configuration and retention</h2>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-triage-interval</code></td>
+<td><code>LEAFMARK_TRIAGE_INTERVAL</code></td>
+<td><code>15m</code></td>
+<td>Interval between background passes (<code>0</code> disables)</td>
+</tr>
+<tr>
+<td><code>-triage-llm-max-per-hour</code></td>
+<td><code>LEAFMARK_TRIAGE_LLM_MAX_PER_HOUR</code></td>
+<td><code>5</code></td>
+<td>Cap on background model investigations per hour when LLM mode is <code>auto</code></td>
+</tr>
+<tr>
+<td><code>-triage-review-days</code></td>
+<td><code>LEAFMARK_TRIAGE_REVIEW_DAYS</code></td>
+<td><code>60</code></td>
+<td>Days without recorded hits before surfacing an exclusion for review</td>
+</tr>
+<tr>
+<td><code>-triage-digest</code></td>
+<td><code>LEAFMARK_TRIAGE_DIGEST</code></td>
+<td><code>off</code></td>
+<td>Digest schedule (<code>off</code>, <code>daily</code> or <code>weekly</code>)</td>
+</tr>
+<tr>
+<td><code>-triage-digest-to</code></td>
+<td><code>LEAFMARK_TRIAGE_DIGEST_TO</code></td>
+<td>empty</td>
+<td>Comma-separated email recipients for digests</td>
+</tr>
+</tbody>
+</table>
+<p>Background analysis runs on <code>single</code>, <code>console</code> and <code>advisor</code> roles (never on
+stateless <code>-role=worker</code> data-plane replicas). Event ingestion uses a persistent
+cursor with bounded catch-up batches so restarts never duplicate historical
+counters and bursts surface any remaining backlog in the console header. Open
+findings are kept until resolved or dismissed; resolved and dismissed findings
+(along with their decision history and notes) are retained for 24 months
+(matching the compliance report window); hourly route-rule aggregates and run
+logs are retained for 30 days. See
+<a href="/docs/data-handling/">Data storage and retention</a>.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/advisor/"><span>Previous</span><b>Advisor mode</b></a>
+        <a class="next" href="/docs/tuning-packs/"><span>Next</span><b>Tuning packs</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#what-appears-in-the-review-queue">What appears in the Review queue</a></li><li class="lvl2"><a href="#historical-context-transparency">Historical context transparency</a></li><li class="lvl2"><a href="#find-a-request-group">Find a request group</a></li><li class="lvl2"><a href="#recording-operator-decisions">Recording operator decisions</a></li><li class="lvl2"><a href="#optional-model-investigation-and-replay">Optional model investigation and replay</a></li><li class="lvl2"><a href="#preview-impact">Preview impact</a></li><li class="lvl3"><a href="#test-a-rule-without-a-finding">Test a rule without a finding</a></li><li class="lvl3"><a href="#test-a-proposed-rule-in-the-queue">Test a proposed rule in the queue</a></li><li class="lvl3"><a href="#reading-the-results">Reading the results</a></li><li class="lvl2"><a href="#scheduled-digests-and-alerts">Scheduled digests and alerts</a></li><li class="lvl2"><a href="#configuration-and-retention">Configuration and retention</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

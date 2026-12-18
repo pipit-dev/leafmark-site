@@ -1,0 +1,211 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data protection checklist — leafmark docs</title>
+  <meta name="description" content="Review what leafmark records, how long you keep it and who receives a copy.">
+  <link rel="canonical" href="https://leafmark.io/docs/data-protection/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/" class="active" aria-current="page">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Security</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Security</p>
+      <h1>Data protection checklist</h1>
+      <p class="docs-lede">Review what leafmark records, how long you keep it and who receives a copy.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#decide-what-to-collect">Decide what to collect</a></li><li class="lvl2"><a href="#set-retention-and-protect-copies">Set retention and protect copies</a></li><li class="lvl2"><a href="#review-outbound-data">Review outbound data</a></li><li class="lvl2"><a href="#check-the-outcome">Check the outcome</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Review these questions with the teams that run the application and
+manage its data. Record each decision, who made it and when to review
+it. Revisit the checklist when you add an application or change an
+integration.</p>
+<h2 id="decide-what-to-collect">Decide what to collect</h2>
+<ul>
+<li>Which applications should leafmark monitor? Send a test request with
+synthetic data and check which headers, query parameters, body excerpts
+and rule matches appear in the record.</li>
+<li>In inline mode, do you need to record every request? Leave <code>-capture-all</code>
+off unless you do. If you enable it temporarily, decide when to turn it off.</li>
+<li>In Advisor mode, what does the WAF log and which fields does it send
+to leafmark? Include the original logs in your retention plan.</li>
+<li>Who needs to read the original requests? Even users with the
+<a href="/docs/access-control/">viewer role</a> can see sensitive fields.</li>
+</ul>
+<h2 id="set-retention-and-protect-copies">Set retention and protect copies</h2>
+<p>Check the <a href="/docs/data-handling/#retention-and-deletion">retention defaults</a>
+against your requirements. Deleting an event from the database leaves
+copies in logs, exports and backups.</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Request events</td>
+<td>Check the age and count limits. A busy instance may reach the count limit first.</td>
+</tr>
+<tr>
+<td>Traffic baseline and compliance reports</td>
+<td>Decide how long to keep aggregates and who can download reports.</td>
+</tr>
+<tr>
+<td>Audit logs, capture files and exports</td>
+<td>List where you store each copy, who can read it and when to delete it.</td>
+</tr>
+<tr>
+<td>Backups and support archives</td>
+<td>Record who holds the encryption keys, who can receive copies and when each copy expires.</td>
+</tr>
+</tbody>
+</table>
+<p>Encrypt storage volumes and backups. After a restore, check for records
+that have since expired and delete them again if necessary.</p>
+<h2 id="review-outbound-data">Review outbound data</h2>
+<ul>
+<li><strong>Model analysis.</strong> To keep analysis disabled, set <code>-no-llm</code> and
+leave <code>-llm-mode</code> at <code>off</code>. If you use a model, review the
+<a href="/docs/models/#request-data">request summary</a>. Check where the provider
+processes it and how long the provider keeps it. Redacting the summary
+leaves the original request unchanged.</li>
+<li><strong>Email, webhooks and sign-in.</strong> Check who receives notifications and
+what they contain. Review the user details exchanged with your identity
+provider.</li>
+<li><strong>Support.</strong> Start with a <a href="/docs/support/">support bundle</a> that excludes
+events. Inspect the archive before sharing it. Agree with the recipient
+on how to transfer it and when to delete it.</li>
+</ul>
+<h2 id="check-the-outcome">Check the outcome</h2>
+<p>Follow a test record through the systems you listed. Check where copies
+appear and when they expire. Record the results without including request
+contents. For each discrepancy, record who will resolve it and by when.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/access-control/"><span>Previous</span><b>Access-control matrix</b></a>
+        <a class="next" href="/docs/verify/"><span>Next</span><b>Release verification</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#decide-what-to-collect">Decide what to collect</a></li><li class="lvl2"><a href="#set-retention-and-protect-copies">Set retention and protect copies</a></li><li class="lvl2"><a href="#review-outbound-data">Review outbound data</a></li><li class="lvl2"><a href="#check-the-outcome">Check the outcome</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>leafmark.io — Self-hosted WAF and OWASP CRS tuning</title>
+  <meta name="description" content="Reads Coraza and ModSecurity audit logs so you can see which OWASP CRS rule fired and fix false positives. Also runs inline as a self-hosted WAF.">
+  <link rel="canonical" href="https://leafmark.io/">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#07110d">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="leafmark.io">
+  <meta property="og:title" content="leafmark.io — Self-hosted WAF and OWASP CRS tuning">
+  <meta property="og:description" content="Reads Coraza and ModSecurity audit logs so you can see which OWASP CRS rule fired and fix false positives. Also runs inline as a self-hosted WAF.">
+  <meta property="og:url" content="https://leafmark.io/">
+  <meta property="og:image" content="https://leafmark.io/assets/og.png?v=50">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="leafmark.io — Self-hosted WAF and OWASP CRS tuning">
+  <meta name="twitter:description" content="Reads Coraza and ModSecurity audit logs so you can see which OWASP CRS rule fired and fix false positives. Also runs inline as a self-hosted WAF.">
+  <meta name="twitter:image" content="https://leafmark.io/assets/og.png?v=50">
+
+  <link rel="icon" href="assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png?v=48" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=48">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=20261214p4">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "leafmark.io",
+    "url": "https://leafmark.io/",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Linux, Docker, Kubernetes",
+    "description": "Reads Coraza and ModSecurity audit logs so you can see which OWASP CRS rule fired and fix false positives. Also runs inline as a self-hosted WAF.",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "EUR", "description": "Free 30-day evaluation licence for one application (one host name)" },
+      { "@type": "Offer", "price": "500", "priceCurrency": "EUR", "description": "Annual Starter licence for one production application" },
+      { "@type": "Offer", "price": "1200", "priceCurrency": "EUR", "description": "Annual Team licence for up to three production applications, plus €300 per additional application per year" },
+      { "@type": "Offer", "price": "3900", "priceCurrency": "EUR", "description": "Annual Organisation licence for up to fifteen production applications" }
+    ],
+    "publisher": { "@type": "Organization", "name": "leafmark.io", "url": "https://leafmark.io/" }
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a href="/docs/">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Self-hosted · Built in the EU · Free 30-day evaluation</p>
+        <h1>Stop guessing why your WAF <span class="hl">blocked a request.</span></h1>
+        <p class="lede">Point leafmark Advisor at your Coraza, ModSecurity or <code>ingress-nginx</code> audit logs. It shows you the exact OWASP CRS rule that fired, the field that tripped it, and a scoped exclusion you can actually review before shipping.</p>
+        <p class="lede">Don't have a WAF yet? You can run leafmark inline on your own machines too. Traffic and TLS keys stay on your network, and it starts in observe mode so nothing breaks on day one.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/demo/">Try interactive demo <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#try">Run on your server</a>
+        </div>
+        <ul class="chips" aria-label="Technical highlights">
+          <li>Advisor or inline</li>
+          <li>Background Review queue</li>
+          <li>Works without an LLM</li>
+          <li>No telemetry</li>
+        </ul>
+        <p class="fine">Annual licences. No per-request fees.</p>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="why-card" id="why-card" data-step="3" aria-hidden="true">
+          <div class="why-titlebar">
+            <span class="traffic"><i></i><i></i><i></i></span>
+            <span class="why-window-title">Why was this blocked? · example</span>
+            <span class="why-window-tag">Why?</span>
+          </div>
+          <div class="why-body">
+            <div class="why-head">
+              <span class="status status-amber st-blocked">blocked</span>
+              <span class="status status-ok st-allowed">replayed</span>
+              <span class="why-metric"><span class="metric-label">suspicion score</span><span class="mono">0.96</span></span>
+              <span class="mono dim">#941160</span>
+            </div>
+
+            <div class="why-row">
+              <span class="label">matched input</span>
+              <code>ARGS:content = <span class="danger">&lt;img src="/logo.png"&gt;</span></code>
+            </div>
+
+            <div class="why-row" data-s="2">
+              <span class="label">optional model review</span>
+              <div class="llm-chip"><i class="dot-green"></i> benign <span class="dim">blog post</span> <span class="metric-label chip-metric">model confidence</span> <b>0.93</b></div>
+              <p>“The editor added the company logo to a blog post. The image points to a file on the same site.”</p>
+            </div>
+
+            <div class="why-row" data-s="3">
+              <span class="label">proposed exclusion</span>
+              <code class="rule-code">Rule 941160 · content field · /admin/posts</code>
+            </div>
+
+            <div class="why-foot" data-s="3">
+              <span class="btn btn-xs ap-idle">Review export</span>
+              <span class="btn btn-xs ap-done">Exported</span>
+              <span class="validated">Your team decides when to deploy it.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap hero-foot reveal">
+      <div class="stack-line">
+        <span>Built on</span>
+        <strong>Coraza</strong><span class="sep">·</span><strong>OWASP Core Rule Set</strong><span class="sep">·</span><strong>Go</strong><span class="sep">·</span><strong>SQLite</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">The problem</p>
+        <h2>Why OWASP CRS stays stuck in DetectionOnly</h2>
+        <p class="lede">Someone on the marketing team pastes a logo into a blog post, hits Save, and gets a 403 because CRS thinks the HTML image tag is XSS. Sound familiar? Most self-hosted WAF rollouts stall right here.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal">
+          <span class="card-num">01</span>
+          <h3>Audit logs are painful to dig through</h3>
+          <p>Every false positive turns into twenty minutes of grepping multi-line ModSecurity or JSON logs by timestamp just to find which parameter hit rule <code>941160</code>.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-num">02</span>
+          <h3>Quick fixes gut your ruleset</h3>
+          <p>When a customer is waiting, nobody wants to craft a tight SecLang exclusion from scratch. So people drop in <code>SecRuleRemoveById</code> for the whole app, or leave the firewall in observe mode forever.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-num">03</span>
+          <h3>Exclusions shouldn't be guesswork</h3>
+          <p>An <code>&lt;img&gt;</code> tag makes sense inside <code>ARGS:content</code> on <code>/admin/posts</code>. It doesn't belong in a billing address. You want the narrowest rule possible, replayed against real requests before it goes live.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-pillars" id="pillars">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2>How false positives actually get fixed</h2>
+        <p class="lede">OWASP CRS catches SQL injection, XSS and the usual web attacks out of the box, but it's noisy on real apps. Here's how leafmark gets you from a noisy match to a clean fix.</p>
+      </div>
+      <div class="pillars">
+        <article class="pillar reveal">
+          <div class="pillar-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+          </div>
+          <p class="pillar-kicker">Step 1</p>
+          <h3>Inspect the match</h3>
+          <p>Click <strong>Why?</strong> on any blocked or observed request to see the CRS rule next to the exact input that set it off. In Advisor mode, what shows up depends on how much detail your WAF writes to its audit log.</p>
+          <ul class="ticks">
+            <li>Exact variable and matched value</li>
+            <li>Rule ID, phase, severity and CRS message</li>
+            <li>Optional AI summary (off by default)</li>
+          </ul>
+        </article>
+
+        <article class="pillar reveal">
+          <div class="pillar-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
+          </div>
+          <p class="pillar-kicker">Step 2</p>
+          <h3>Test the exclusion first</h3>
+          <p>Hook up a local or hosted model if you want it to draft a scoped SecLang exclusion for you. Before you touch production, leafmark runs the candidate against test cases and replays the original request. No clean baseline traffic yet? It flags that honestly instead of pretending everything passed.</p>
+          <ul class="ticks">
+            <li>Syntax and scope checks on the draft rule</li>
+            <li>Replay output, including any skipped checks</li>
+            <li>Ready-to-paste SecLang export in Advisor mode</li>
+          </ul>
+        </article>
+
+        <article class="pillar reveal">
+          <div class="pillar-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <p class="pillar-kicker">Step 3</p>
+          <h3>Ship on your terms</h3>
+          <p>In Advisor mode, export the SecLang file and put it through your normal Git or CI review. Running inline? Promote the rule straight from the console, and hit revert if anything looks off.</p>
+          <ul class="ticks">
+            <li>Console runs on your own network</li>
+            <li>Bring your own local or hosted model, or none at all</li>
+            <li>Separate operator and read-only viewer roles</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-console" id="console">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">The console</p>
+        <h2>What the UI looks like in practice</h2>
+        <p class="lede">Filter traffic by verdict, IP or time window. Click <strong>Why?</strong> to inspect the matched rule and input, then promote the exclusion or export the SecLang snippet. <a href="/demo/">Try it live in your browser →</a></p>
+      </div>
+      <figure class="shot reveal">
+        <div class="shot-bar" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <em>Console · Traffic &amp; Why? panel</em>
+        </div>
+        <div class="shot-scroll">
+          <img src="assets/console-traffic.png?v=50" width="1400" height="1540" loading="lazy" alt="leafmark Traffic console showing request metrics, combined p95 latency, traffic volume chart, top offenders, a blocked POST to /backoffice/photos with rule 920420 expanded in the Why? panel, a proposed scoped exclusion with Promote exclusion, and a blocked SQL injection request below.">
+        </div>
+      </figure>
+      <div class="section-head reveal" style="margin-top:36px">
+        <h3>Every active rule in one place</h3>
+        <p class="lede">See promoted rules, tuning packs, custom SecLang rules and all 351 built-in OWASP CRS rules side by side. Edit or remove promoted and custom rules with Coraza validation before reload, or click <strong>Exclude…</strong> on any CRS rule to pre-fill a scoped override.</p>
+      </div>
+      <figure class="shot reveal">
+        <div class="shot-bar" aria-hidden="true"><span></span><span></span><span></span><em>Console · Unified active WAF rules (Promoted, Tuning packs, Custom &amp; OWASP CRS)</em></div>
+        <div class="shot-scroll">
+          <img src="assets/console-rules.png?v=50" width="1400" height="1360" loading="lazy" alt="leafmark Rules tab showing KPI counts and the unified Active WAF rules browser with editable promoted rules, Next.js v3 tuning pack rules, custom tuning.conf rules, and read-only OWASP CRS 4.31.0 rules with View and Exclude buttons.">
+        </div>
+      </figure>
+      <div class="section-head reveal" style="margin-top:36px">
+        <h3>Review queue with guided rule drafting</h3>
+        <p class="lede">Work through grouped false positives, traffic spikes and idle exclusions instead of thousands of individual hits. Record classifications and notes, optionally ask the model to draft an exclusion or blocking rule with Coraza replay checks, edit the SecLang inline and promote or export it.</p>
+      </div>
+      <figure class="shot reveal">
+        <div class="shot-bar" aria-hidden="true"><span></span><span></span><span></span><em>Console · Review queue, guided model drafting &amp; replay validation</em></div>
+        <div class="shot-scroll">
+          <img src="assets/console-review.png?v=50" width="1400" height="1096" loading="lazy" alt="leafmark Review queue showing prioritized grouped findings, historical context badges, guided model rule drafting controls, an editable SecLang rule box with Coraza replay validation passed, and operator decision tracking.">
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="deploy">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Deployment</p>
+        <h2>Use it with your existing WAF, or run it inline</h2>
+        <p class="lede">Already running Coraza or ModSecurity (v2 or v3)? Start with Advisor and leave your traffic path untouched. If you want a self-hosted WAF from scratch, put leafmark inline.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card reveal">
+          <svg class="mini" viewBox="0 0 340 150" role="img" aria-label="Traffic passes through your existing WAF to your app. Advisor reads the audit log. Your team reviews and applies any exclusions.">
+            <rect x="10" y="12" width="90" height="46" rx="8" fill="#0d1c15" stroke="rgba(222,255,240,.16)"/>
+            <text x="55" y="39" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">Ingress</text>
+            <rect x="125" y="12" width="90" height="46" rx="8" fill="#0d1c15" stroke="rgba(222,255,240,.16)"/>
+            <text x="170" y="39" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">Your WAF</text>
+            <rect x="240" y="12" width="90" height="46" rx="8" fill="#0d1c15" stroke="rgba(222,255,240,.16)"/>
+            <text x="285" y="39" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">Your app</text>
+            <line x1="100" y1="35" x2="122" y2="35" stroke="#34d58c" stroke-width="1.5" marker-end="url(#mini-a)"/>
+            <line x1="215" y1="35" x2="237" y2="35" stroke="#34d58c" stroke-width="1.5" marker-end="url(#mini-a)"/>
+            <rect x="125" y="96" width="90" height="46" rx="8" fill="#10251b" stroke="#34d58c"/>
+            <text x="170" y="123" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">leafmark</text>
+            <line x1="155" y1="58" x2="155" y2="93" stroke="#34d58c" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#mini-a)"/>
+            <line x1="185" y1="96" x2="185" y2="61" stroke="#34d58c" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#mini-a)"/>
+            <text x="147" y="80" fill="#9cb4a8" font-size="10" text-anchor="end" font-family="ui-monospace, Menlo, monospace">audit log</text>
+            <text x="193" y="80" fill="#9cb4a8" font-size="10" font-family="ui-monospace, Menlo, monospace">exclusions</text>
+          </svg>
+          <span class="card-num">Advisor mode</span>
+          <h3>Read logs from your current WAF</h3>
+          <p>Point it at your Coraza or ModSecurity audit logs to see why requests got blocked. Spot a false positive, check the exclusion it drafts, and export a SecLang snippet for your own deployment pipeline.</p>
+          <ul class="ticks">
+            <li>Zero changes to live traffic routing</li>
+            <li>Parses Coraza JSON, ModSecurity v3 JSON (NGINX / ingress-nginx) and ModSecurity v2 serial logs</li>
+            <li>Exports plain SecLang exclusions</li>
+          </ul>
+          <p style="margin-top:14px"><a href="/modsecurity/">ModSecurity v2, v3 &amp; ingress-nginx guide →</a></p>
+        </article>
+        <article class="card reveal">
+          <svg class="mini" viewBox="0 0 340 150" role="img" aria-label="Traffic passes from your ingress through leafmark to your app.">
+            <defs><marker id="mini-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#34d58c"/></marker></defs>
+            <rect x="10" y="50" width="90" height="50" rx="8" fill="#0d1c15" stroke="rgba(222,255,240,.16)"/>
+            <text x="55" y="79" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">Ingress</text>
+            <rect x="125" y="50" width="90" height="50" rx="8" fill="#10251b" stroke="#34d58c"/>
+            <text x="170" y="79" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">leafmark</text>
+            <rect x="240" y="50" width="90" height="50" rx="8" fill="#0d1c15" stroke="rgba(222,255,240,.16)"/>
+            <text x="285" y="79" fill="#eaf4ef" font-size="12" font-weight="600" text-anchor="middle" font-family="-apple-system, sans-serif">Your app</text>
+            <line x1="100" y1="75" x2="122" y2="75" stroke="#34d58c" stroke-width="1.5" marker-end="url(#mini-a)"/>
+            <line x1="215" y1="75" x2="237" y2="75" stroke="#34d58c" stroke-width="1.5" marker-end="url(#mini-a)"/>
+          </svg>
+          <span class="card-num">Inline mode</span>
+          <h3>Sit in front of your app and block attacks</h3>
+          <p>Runs as a reverse proxy between your ingress and your app. It boots in observe mode so you can watch what would get blocked for a few days, tune out any noise, and turn on blocking when you're ready.</p>
+          <ul class="ticks">
+            <li>Ships as a Docker image, Helm chart or single Linux binary</li>
+            <li>One container for small setups, or stateless HA workers for zero-downtime deploys</li>
+            <li>Flip between observe and block mode from the console</li>
+          </ul>
+        </article>
+      </div>
+      <div class="table-wrap reveal" id="compare" style="margin-top:28px">
+        <table class="compare cmp" data-vs="1">
+          <caption class="sr-only">Advisor and inline modes compared</caption>
+          <thead><tr><th scope="col">Deployment</th><th scope="col" class="col-us">Advisor</th><th scope="col">Inline</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Input</th><td class="col-us">Coraza JSON, ModSecurity v3 JSON or ModSecurity v2 serial audit logs</td><td>HTTP requests to your application</td></tr>
+            <tr><th scope="row">Request blocking</th><td class="col-us">Your existing WAF</td><td>leafmark in block mode</td></tr>
+            <tr><th scope="row">Rule changes</th><td class="col-us">Export a SecLang file and apply it to your WAF</td><td>Review and apply rules in the leafmark console</td></tr>
+            <tr><th scope="row">During a leafmark restart</th><td class="col-us">Log processing pauses. Your WAF continues to handle requests.</td><td>Single-node inline restarts interrupt traffic; <a href="/docs/availability/">HA worker replicas</a> keep serving with zero downtime.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Nothing phones home, and neither mode tries to replace your CDN for caching or DDoS mitigation. Upgrades are just a newer container image or binary whenever you feel like rolling them out.</p>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Inline mode</p>
+        <h2>How inline mode works</h2>
+      </div>
+
+      <div class="how-flow reveal" aria-hidden="true">
+        <div class="flow-rail"><i></i><span class="flow-dot"></span></div>
+        <div class="flow-stops">
+          <div class="flow-stop"><b>Request</b><small>arrives at leafmark</small></div>
+          <div class="flow-stop"><b>Checked</b><small>against the rules</small></div>
+          <div class="flow-stop"><b>Explained</b><small>you see what matched</small></div>
+          <div class="flow-stop"><b>Reviewed</b><small>decide what to change</small></div>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">1</span>
+          <div>
+            <h3>Put it behind your ingress</h3>
+            <p>Spin it up in Kubernetes, Docker Compose or on a Linux VM, then point your ingress or load balancer at leafmark instead of straight at the app.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h3>Watch real traffic first</h3>
+            <p>Out of the box it starts in observe mode. Anything that would have triggered a 403 gets tagged <span class="badge-would">Would block</span> in the console while the request still goes through to your app.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h3>Clean up false positives</h3>
+            <p>Check whether normal user actions (submitting a rich-text form, saving a CMS post, sending a GraphQL query) trip any rules. Test each exclusion against real samples before promoting it.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">4</span>
+          <div>
+            <h3>Turn on blocking</h3>
+            <p>Once observe mode is quiet, flip to block mode. Every promoted rule stays in the promotion history, so rolling back a bad change takes one click.</p>
+          </div>
+        </li>
+      </ol>
+
+      <figure class="diagram route-map reveal" id="route-map" data-mode="block">
+        <div class="route-bar">
+          <div class="route-status">
+            <span class="route-live-dot" aria-hidden="true"></span>
+            <span class="route-live-label">Live inline path</span>
+            <span class="route-ticker" id="route-ticker" aria-live="polite">
+              <span class="rt-badge rt-ok">200 OK</span>
+              <code>GET /api/orders</code>
+              <span class="rt-meta">CRS pass · 2.1 ms</span>
+            </span>
+          </div>
+          <div class="route-modes" role="group" aria-label="Inline WAF mode preview">
+            <button type="button" data-route-mode="block" aria-pressed="true">Block mode</button>
+            <button type="button" data-route-mode="observe" aria-pressed="false">Observe mode</button>
+          </div>
+        </div>
+
+        <svg class="d-wide" viewBox="0 0 1000 248" role="img" aria-label="Your ingress or CDN forwards requests to leafmark, which inspects them against OWASP CRS, blocks attacks in block mode or logs them in observe mode, and passes allowed requests to your application.">
+          <defs>
+            <pattern id="rm-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="rgba(52,213,140,.13)"/>
+            </pattern>
+            <filter id="rm-glow-ok" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="rm-glow-threat" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="rm-trail-ok" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#34d58c" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#9fe3c2" stop-opacity=".95"/>
+            </linearGradient>
+            <linearGradient id="rm-trail-block" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#ff9b9b" stop-opacity=".95"/>
+            </linearGradient>
+            <linearGradient id="rm-trail-observe" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f5b544" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#ffd591" stop-opacity=".95"/>
+            </linearGradient>
+            <linearGradient id="rm-scan-ok" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#34d58c" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#34d58c" stop-opacity=".28"/>
+              <stop offset="100%" stop-color="#34d58c" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rm-scan-warn" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f5b544" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#f5b544" stop-opacity=".30"/>
+              <stop offset="100%" stop-color="#f5b544" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="rm-leaf-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#143023"/>
+              <stop offset="100%" stop-color="#0c1e16"/>
+            </linearGradient>
+            <clipPath id="rm-leaf-clip">
+              <rect x="436" y="60" width="246" height="128" rx="14"/>
+            </clipPath>
+            <marker id="route-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#34d58c"/>
+            </marker>
+          </defs>
+
+          <!-- YOUR NETWORK boundary -->
+          <rect x="414" y="8" width="570" height="232" rx="16" fill="url(#rm-grid)" stroke="rgba(52,213,140,.28)" stroke-dasharray="5 5"/>
+          <text x="430" y="25" fill="#6f8d7f" font-size="10" font-weight="600" letter-spacing="1.6" font-family="ui-monospace, Menlo, monospace">YOUR NETWORK</text>
+
+          <!-- Visitor node -->
+          <g class="route-node node-visitor">
+            <rect x="18" y="72" width="146" height="104" rx="12" fill="#0d1c15" stroke="rgba(222,255,240,.18)"/>
+            <g transform="translate(81 84)" fill="none" stroke="#9fe3c2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+              <circle cx="10" cy="10" r="8"/>
+              <path d="M2.5 10h15M10 2a12 12 0 0 1 0 16M10 2a12 12 0 0 0 0 16"/>
+            </g>
+            <text x="91" y="124" fill="#eaf4ef" font-size="14" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Visitor</text>
+            <text x="91" y="143" fill="#9cb4a8" font-size="10.5" text-anchor="middle" font-family="-apple-system, sans-serif">browser or API client</text>
+            <text x="91" y="161" fill="#6f8d7f" font-size="9.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">HTTPS</text>
+          </g>
+
+          <!-- Ingress / CDN node -->
+          <g class="route-node node-cdn">
+            <rect x="224" y="72" width="152" height="104" rx="12" fill="#0b1913" stroke="rgba(222,255,240,.20)" stroke-dasharray="4 4"/>
+            <g transform="translate(290 84)" fill="none" stroke="#9cb4a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 15h11a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 6 8.2 3.5 3.5 0 0 0 5 15Z"/>
+            </g>
+            <text x="300" y="124" fill="#eaf4ef" font-size="14" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Ingress or CDN</text>
+            <text x="300" y="143" fill="#9cb4a8" font-size="10.5" text-anchor="middle" font-family="-apple-system, sans-serif">yours, unchanged</text>
+            <text x="300" y="161" fill="#6f8d7f" font-size="9.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">TLS and cache</text>
+          </g>
+
+          <!-- leafmark node -->
+          <g class="route-node node-leafmark">
+            <rect class="leaf-frame" x="436" y="60" width="246" height="128" rx="14" fill="url(#rm-leaf-bg)" stroke="#34d58c" stroke-width="1.5"/>
+            <!-- Scan sweeps clipped inside leafmark -->
+            <g clip-path="url(#rm-leaf-clip)">
+              <rect class="rm-scan rm-scan-allow" x="436" y="60" width="76" height="128" fill="url(#rm-scan-ok)"/>
+              <rect class="rm-scan rm-scan-obs" x="436" y="60" width="76" height="128" fill="url(#rm-scan-warn)"/>
+              <rect class="rm-shield-bar" x="436" y="60" width="6" height="128" fill="#ff6b6b"/>
+            </g>
+            <!-- leafmark glyph -->
+            <g transform="translate(548 73) scale(0.34)">
+              <path fill="#18794e" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/>
+              <path fill="#34d58c" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+            </g>
+            <text x="559" y="114" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">leafmark</text>
+            <text x="559" y="135" fill="#b4cec1" font-size="10.5" text-anchor="middle" font-family="-apple-system, sans-serif">checks each request against OWASP CRS</text>
+            <text x="559" y="152" fill="#9cb4a8" font-size="10.5" text-anchor="middle" font-family="-apple-system, sans-serif">blocks attacks · logs every match</text>
+            <text x="559" y="173" fill="#9fe3c2" font-size="9.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">Coraza engine · stateless HA workers</text>
+          </g>
+
+          <!-- Async console / Why? callout under leafmark -->
+          <g class="rm-async-pill">
+            <line x1="559" y1="188" x2="559" y2="201" stroke="rgba(159,227,194,.45)" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <rect x="478" y="201" width="162" height="24" rx="12" fill="#0d2219" stroke="rgba(52,213,140,.35)"/>
+            <circle class="rm-async-dot" cx="492" cy="213" r="3.2" fill="#34d58c"/>
+            <text x="565" y="216.5" fill="#bfe8d4" font-size="9.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">Why? · async explain</text>
+          </g>
+
+          <!-- Your app node -->
+          <g class="route-node node-origin">
+            <rect class="origin-frame" x="744" y="72" width="222" height="104" rx="12" fill="#0d1c15" stroke="rgba(222,255,240,.18)"/>
+            <g transform="translate(845 84)" fill="none" stroke="#9fe3c2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+              <rect x="2" y="3" width="16" height="5.5" rx="1.5"/>
+              <rect x="2" y="11.5" width="16" height="5.5" rx="1.5"/>
+              <circle cx="5.5" cy="5.75" r=".7" fill="#9fe3c2"/>
+              <circle cx="5.5" cy="14.25" r=".7" fill="#9fe3c2"/>
+            </g>
+            <text x="855" y="124" fill="#eaf4ef" font-size="14" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Your app</text>
+            <text x="855" y="143" fill="#9cb4a8" font-size="10.5" text-anchor="middle" font-family="-apple-system, sans-serif">takes traffic from leafmark only</text>
+            <text x="855" y="161" fill="#6f8d7f" font-size="9.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">no code changes</text>
+          </g>
+
+          <!-- Connector rails (base + animated stream) -->
+          <g class="rm-wires">
+            <line x1="164" y1="124" x2="220" y2="124" stroke="rgba(52,213,140,.22)" stroke-width="2" marker-end="url(#route-arrow)"/>
+            <line x1="376" y1="124" x2="432" y2="124" stroke="rgba(52,213,140,.22)" stroke-width="2" marker-end="url(#route-arrow)"/>
+            <line x1="682" y1="124" x2="740" y2="124" stroke="rgba(52,213,140,.25)" stroke-width="2" marker-end="url(#route-arrow)"/>
+
+            <line class="rm-stream" x1="164" y1="124" x2="215" y2="124" stroke="#34d58c" stroke-width="1.6" stroke-dasharray="5 9"/>
+            <line class="rm-stream" x1="376" y1="124" x2="427" y2="124" stroke="#34d58c" stroke-width="1.6" stroke-dasharray="5 9"/>
+            <line class="rm-stream" x1="682" y1="124" x2="735" y2="124" stroke="#34d58c" stroke-width="1.8" stroke-dasharray="5 9"/>
+          </g>
+
+          <!-- Allowed request comet packets (emerald) -->
+          <g class="rm-pkt pkt-allow pkt-a1" filter="url(#rm-glow-ok)">
+            <rect x="138" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-ok)"/>
+            <circle cx="164" cy="124" r="4.5" fill="#d8ffec"/>
+          </g>
+          <g class="rm-pkt pkt-allow pkt-a2" filter="url(#rm-glow-ok)">
+            <rect x="350" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-ok)"/>
+            <circle cx="376" cy="124" r="4.5" fill="#d8ffec"/>
+          </g>
+          <g class="rm-pkt pkt-allow pkt-a3" filter="url(#rm-glow-ok)">
+            <rect x="656" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-ok)"/>
+            <circle cx="682" cy="124" r="4.5" fill="#d8ffec"/>
+          </g>
+
+          <!-- Threat / Flagged request comet packets (coral in block mode, amber in observe mode) -->
+          <g class="rm-pkt pkt-threat pkt-t1" filter="url(#rm-glow-threat)">
+            <rect class="trail-block" x="138" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-block)"/>
+            <rect class="trail-obs" x="138" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-observe)"/>
+            <circle class="head-threat" cx="164" cy="124" r="4.5" fill="#ff9b9b"/>
+          </g>
+          <g class="rm-pkt pkt-threat pkt-t2" filter="url(#rm-glow-threat)">
+            <rect class="trail-block" x="350" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-block)"/>
+            <rect class="trail-obs" x="350" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-observe)"/>
+            <circle class="head-threat" cx="376" cy="124" r="4.5" fill="#ff9b9b"/>
+          </g>
+          <!-- Only travels to Your app in Observe mode -->
+          <g class="rm-pkt pkt-obs-pass pkt-t3" filter="url(#rm-glow-threat)">
+            <rect x="656" y="122" width="26" height="4" rx="2" fill="url(#rm-trail-observe)"/>
+            <circle cx="682" cy="124" r="4.5" fill="#ffd591"/>
+          </g>
+
+          <!-- Block impact shockwave rings at leafmark shield edge -->
+          <circle class="rm-impact rm-impact-1" cx="436" cy="124" r="8" fill="none" stroke="#ff6b6b" stroke-width="2.2"/>
+          <circle class="rm-impact rm-impact-2" cx="436" cy="124" r="8" fill="none" stroke="#ff9b9b" stroke-width="1.4"/>
+
+          <!-- Floating animated verdict pills -->
+          <g class="rm-verdict verdict-ok">
+            <rect x="795" y="42" width="120" height="22" rx="11" fill="#0d291d" stroke="#34d58c"/>
+            <text x="855" y="56.5" fill="#9fe3c2" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">200 OK · 2.1 ms</text>
+          </g>
+          <g class="rm-verdict verdict-block">
+            <rect x="477" y="34" width="164" height="22" rx="11" fill="#2c1114" stroke="#ff6b6b"/>
+            <text x="559" y="48.5" fill="#ffb3b3" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">403 BLOCKED · 942100</text>
+          </g>
+          <g class="rm-verdict verdict-observe">
+            <rect x="477" y="34" width="164" height="22" rx="11" fill="#2b210d" stroke="#f5b544"/>
+            <text x="559" y="48.5" fill="#ffd591" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">WOULD BLOCK · logged</text>
+          </g>
+          <g class="rm-verdict verdict-obs-ok">
+            <rect x="790" y="42" width="130" height="22" rx="11" fill="#1f1c0e" stroke="#f5b544"/>
+            <text x="855" y="56.5" fill="#ffd591" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">200 OK · observed</text>
+          </g>
+        </svg>
+
+        <svg class="d-tall" viewBox="0 0 340 524" role="img" aria-label="Your ingress or CDN forwards requests to leafmark, which inspects them and passes allowed requests to your application.">
+          <defs>
+            <marker id="route-arrow-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#34d58c"/>
+            </marker>
+            <clipPath id="rm-leaf-clip-v">
+              <rect x="30" y="238" width="280" height="114" rx="12"/>
+            </clipPath>
+          </defs>
+          <rect x="30" y="8" width="280" height="62" rx="10" fill="#0d1c15" stroke="rgba(222,255,240,.18)"/>
+          <text x="170" y="36" fill="#eaf4ef" font-size="15" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Visitor</text>
+          <text x="170" y="55" fill="#9cb4a8" font-size="12" text-anchor="middle" font-family="-apple-system, sans-serif">browser or API client</text>
+          <line x1="170" y1="70" x2="170" y2="100" stroke="rgba(52,213,140,.28)" stroke-width="2" marker-end="url(#route-arrow-v)"/>
+          <line class="rm-stream-v" x1="170" y1="70" x2="170" y2="95" stroke="#34d58c" stroke-width="1.6" stroke-dasharray="4 7"/>
+
+          <rect x="30" y="104" width="280" height="62" rx="10" fill="#0b1913" stroke="rgba(222,255,240,.20)" stroke-dasharray="4 4"/>
+          <text x="170" y="132" fill="#eaf4ef" font-size="15" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Ingress or CDN</text>
+          <text x="170" y="151" fill="#9cb4a8" font-size="12" text-anchor="middle" font-family="-apple-system, sans-serif">yours, unchanged</text>
+          <line x1="170" y1="166" x2="170" y2="234" stroke="rgba(52,213,140,.28)" stroke-width="2" marker-end="url(#route-arrow-v)"/>
+          <line class="rm-stream-v" x1="170" y1="166" x2="170" y2="229" stroke="#34d58c" stroke-width="1.6" stroke-dasharray="4 7"/>
+
+          <rect x="10" y="194" width="320" height="320" rx="14" fill="none" stroke="rgba(52,213,140,.30)" stroke-dasharray="5 5"/>
+          <text x="26" y="216" fill="#6f8d7f" font-size="10.5" font-weight="600" letter-spacing="1.6" font-family="ui-monospace, Menlo, monospace">YOUR NETWORK</text>
+
+          <g class="route-node node-leafmark">
+            <rect class="leaf-frame" x="30" y="238" width="280" height="114" rx="12" fill="#10251b" stroke="#34d58c" stroke-width="1.5"/>
+            <g clip-path="url(#rm-leaf-clip-v)">
+              <rect class="rm-shield-bar-v" x="30" y="238" width="280" height="5" fill="#ff6b6b"/>
+            </g>
+            <text x="170" y="268" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">leafmark</text>
+            <text x="170" y="290" fill="#b4cec1" font-size="12" text-anchor="middle" font-family="-apple-system, sans-serif">checks each request against CRS</text>
+            <text x="170" y="309" fill="#9cb4a8" font-size="12" text-anchor="middle" font-family="-apple-system, sans-serif">blocks attacks · logs every match</text>
+            <text x="170" y="332" fill="#9fe3c2" font-size="10.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">Coraza · stateless HA workers</text>
+          </g>
+          <line x1="170" y1="352" x2="170" y2="404" stroke="rgba(52,213,140,.28)" stroke-width="2" marker-end="url(#route-arrow-v)"/>
+          <line class="rm-stream-v" x1="170" y1="352" x2="170" y2="399" stroke="#34d58c" stroke-width="1.8" stroke-dasharray="4 7"/>
+
+          <g class="route-node node-origin">
+            <rect class="origin-frame" x="30" y="408" width="280" height="84" rx="12" fill="#0d1c15" stroke="rgba(222,255,240,.18)"/>
+            <text x="170" y="438" fill="#eaf4ef" font-size="15" font-weight="650" text-anchor="middle" font-family="-apple-system, sans-serif">Your app</text>
+            <text x="170" y="459" fill="#9cb4a8" font-size="12" text-anchor="middle" font-family="-apple-system, sans-serif">takes traffic from leafmark only</text>
+            <text x="170" y="478" fill="#6f8d7f" font-size="11" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">no code changes</text>
+          </g>
+
+          <!-- Vertical animated packets -->
+          <circle class="rm-vpkt v-a1" cx="170" cy="70" r="4.5" fill="#d8ffec"/>
+          <circle class="rm-vpkt v-a2" cx="170" cy="166" r="4.5" fill="#d8ffec"/>
+          <circle class="rm-vpkt v-a3" cx="170" cy="352" r="4.5" fill="#d8ffec"/>
+          <circle class="rm-vpkt v-t1" cx="170" cy="70" r="4.5" fill="#ff9b9b"/>
+          <circle class="rm-vpkt v-t2" cx="170" cy="166" r="4.5" fill="#ff9b9b"/>
+          <circle class="rm-vpkt v-t3" cx="170" cy="352" r="4.5" fill="#ffd591"/>
+          <circle class="rm-impact rm-impact-v" cx="170" cy="238" r="8" fill="none" stroke="#ff6b6b" stroke-width="2.2"/>
+        </svg>
+      </figure>
+
+      <p class="table-note">In our baseline benchmark at CRS paranoia level 1, inline inspection added about 2.1 ms to median latency (and model analysis never runs inline). <a href="/docs/performance/">See the benchmark numbers →</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="data">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Data</p>
+        <h2>Where your data actually goes</h2>
+        <p class="lede">Everything runs on your own servers. Licence checks happen offline, we collect zero telemetry, and nothing talks to an external service unless you wire it up yourself.</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="compare data-table">
+          <caption class="sr-only">How leafmark stores data and communicates with external services</caption>
+          <thead>
+            <tr><th scope="col">Data or service</th><th scope="col" class="col-us">Where it lives</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Captured requests and audit logs</th><td class="col-us">A local SQLite file on your disk (when persistent storage is mounted).</td></tr>
+            <tr><th scope="row">WAF rules and exclusions</th><td class="col-us">Plain SecLang config files on disk.</td></tr>
+            <tr><th scope="row">Licence checks</th><td class="col-us">Verified locally against an Ed25519 signature. Works air-gapped with no internet access.</td></tr>
+            <tr><th scope="row">Model analysis</th><td class="col-us">Off by default. Point it at a local model (like Ollama) or a hosted API. We strip auth headers and common secrets before sending a summary, though request payloads can still contain sensitive data.</td></tr>
+            <tr><th scope="row">Email and webhooks</th><td class="col-us">Only sent to the SMTP server or webhook URLs you configure.</td></tr>
+            <tr><th scope="row">Single sign-on (SSO)</th><td class="col-us">Talks directly to your OpenID Connect provider.</td></tr>
+            <tr><th scope="row">Telemetry</th><td class="col-us">None. Nothing is sent back to leafmark.io.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">More details in <a href="security.html">security and access controls</a> and the <a href="/docs/data-handling/">data-handling guide</a> (retention, redaction and storage layout).</p>
+    </div>
+  </section>
+
+  <section class="section" id="review-queue">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Background traffic analysis · batteries included</p>
+        <h2>Built for teams without a full-time WAF engineer</h2>
+        <p class="lede">Nobody has time to stare at WAF logs all week. leafmark scans recent matches in the background, filters out single-hit scanner noise, and drops everything worth your attention into a short <strong>Review queue</strong>. Open the console on Monday morning (or read the weekly email digest), work through 4 grouped findings instead of 4,000 raw events, and record your decision.</p>
+      </div>
+
+      <div class="rq-showcase reveal">
+        <div class="rq-bar">
+          <div class="rq-bar-left">
+            <span class="traffic"><i></i><i></i><i></i></span>
+            <strong>Review queue</strong>
+            <span class="rq-count">4 open findings · 2 high priority</span>
+          </div>
+          <span class="rq-mode-note">Runs every 15 min · zero LLM calls required</span>
+        </div>
+        <div class="table-wrap">
+          <table class="rq-preview-table">
+            <caption class="sr-only">Example Monday morning Review queue</caption>
+            <thead>
+              <tr>
+                <th scope="col">Priority</th>
+                <th scope="col">Finding</th>
+                <th scope="col">Application</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Context</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="rq-tag rq-high">High</span></td>
+                <td><strong>Unexpected traffic spike</strong><br><span class="rq-sub">Rule <code>942100</code> on <code>POST /api/checkout</code> (48 hits in 24h vs 6.2/day average)</span></td>
+                <td><code>shop.example.com</code></td>
+                <td>48 matches</td>
+                <td><span class="rq-ctx rq-ctx-ok">Sufficient</span></td>
+              </tr>
+              <tr>
+                <td><span class="rq-tag rq-high">High</span></td>
+                <td><strong>Recurring possible false positive</strong><br><span class="rq-sub">Rule <code>941160</code> on <code>POST /admin/posts/:id</code> · <code>ARGS:content</code></span></td>
+                <td><code>cms.example.com</code></td>
+                <td>37 matches · 9 addresses</td>
+                <td><span class="rq-ctx rq-ctx-ok">Known route</span></td>
+              </tr>
+              <tr>
+                <td><span class="rq-tag rq-med">Medium</span></td>
+                <td><strong>Repeated form blocks</strong><br><span class="rq-sub">Rule <code>941100</code> on <code>POST /support/ticket</code> · <code>ARGS:body</code></span></td>
+                <td><code>portal.example.com</code></td>
+                <td>14 matches · 6 addresses</td>
+                <td><span class="rq-ctx rq-ctx-warn">Advisor logs</span></td>
+              </tr>
+              <tr>
+                <td><span class="rq-tag rq-low">Low</span></td>
+                <td><strong>Exclusion due for review</strong><br><span class="rq-sub">Rule <code>#100004</code> has 0 recorded matches over 62 days of observation</span></td>
+                <td><code>cms.example.com</code></td>
+                <td>0 matches / 62d</td>
+                <td><span class="rq-ctx rq-ctx-ok">Sufficient</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rq-foot">
+          <span>Every decision (classification, owner, notes) is saved to the audit trail and summarized in your monthly compliance PDF.</span>
+          <a href="/docs/review-queue/">Read the Review queue guide →</a>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:24px">
+        <article class="card reveal">
+          <h3>Groups noise before you ever see it</h3>
+          <p>Normalizes dynamic IDs (<code>/admin/posts/101</code> and <code>/204</code> merge into one item), suppresses random <code>/.env</code> and <code>/wp-login.php</code> probes, and ranks real app friction to the top.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Institutional memory, not disposable alerts</h3>
+          <p>Mark findings as confirmed false positives, security events or expected behaviour, assign an owner, leave notes, or snooze for a week. Nothing gets overwritten on the next scan.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Works offline, optional AI on demand</h3>
+          <p>Clustering, 7-day spike detection, exclusion reviews and weekly digests all run deterministically in Go and SQLite. Hook up an LLM only if you want pre-validated SecLang drafts waiting in the queue.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Features</p>
+        <h2>What's in the box</h2>
+      </div>
+
+      <div class="feature-guides reveal">
+        <article>
+          <p class="eyebrow">Compliance reports</p>
+          <h3>Monthly PDFs for audits and supplier questionnaires</h3>
+          <p>Export a monthly PDF per application with request counts, blocks (or observe-mode hits), top matching CRS rules, who changed what in the ruleset, and how quickly issues were resolved.</p>
+          <p>Handy when auditors, enterprise customers or NIS2 supplier reviews ask for proof that your WAF is actually being maintained.</p>
+          <a class="pdf-preview" href="assets/compliance-report-sample.pdf" target="_blank" rel="noopener">
+            <img src="assets/compliance-report-preview.png?v=47" width="1190" height="1683" loading="lazy" alt="Preview of page 1 of the leafmark monthly compliance evidence PDF showing executive summary metrics, attack activity by category and top matched OWASP CRS rules.">
+          </a>
+          <div class="guide-links">
+            <a href="assets/compliance-report-sample.pdf" download>Download sample report (PDF, 2 pages)</a>
+            <a href="/docs/compliance-report/">See what's inside</a>
+          </div>
+        </article>
+        <article>
+          <p class="eyebrow">Tuning packs</p>
+          <h3>Skip the usual day-one false positives</h3>
+          <p>Built-in tuning packs cover common headaches in Next.js, admin forms and REST APIs. Each pack bundles scoped exclusions alongside tests for the false positives it fixes.</p>
+          <p>You can inspect every rule before turning a pack on, and remove it whenever you want.</p>
+          <div class="guide-links"><a href="/docs/tuning-packs/">Browse tuning packs</a></div>
+        </article>
+      </div>
+
+      <div class="features">
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/></svg></span><h3>Drop-in reverse proxy</h3><p>Sits behind your existing ingress, load balancer or CDN. No changes needed in your application code.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><h3>Coraza + OWASP CRS</h3><p>Checks incoming requests and response headers against the OWASP Core Rule Set. Turn on response body inspection only if you need it.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span><h3>The Why? panel</h3><p>Click any flagged request to see the exact CRS rule ID, phase and matched input without touching raw log files.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg></span><h3>Draft exclusions</h3><p>Connect a local or hosted LLM to draft a narrow SecLang exclusion for a false positive, then decide yourself whether to keep it.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Pre-deploy replay</h3><p>Checks candidate exclusions against captured traffic and built-in attack cases so you don't accidentally punch a hole in your ruleset.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Observe mode first</h3><p>Log what the WAF would block while traffic keeps flowing normally. Switch to enforcement once the false positives are sorted.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></span><h3>History and one-click rollback</h3><p>Every rule promotion in inline mode is versioned. Something breaks after a change? Revert straight from the history tab.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><h3>Roles and audit log</h3><p>Give folks read-only viewer access or operator rights. Every rule edit and mode flip gets recorded with who did it and when.</p></article>
+        <article class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><h3>Webhooks and alerts</h3><p>Fires a webhook when rules change, blocking gets turned on or off, or your upstream stops answering.</p></article>
+      </div>
+
+      <ul class="extra-chips reveal" aria-label="Also included">
+        <li>Kubernetes and Docker</li>
+        <li>Zero-downtime HA workers</li>
+        <li>Optional local or hosted models</li>
+        <li>Redacted request summaries</li>
+        <li>Mutual TLS to the origin</li>
+        <li>Prometheus metrics</li>
+        <li>Single sign-on (OpenID Connect)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-pricing" id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Pricing</p>
+        <h2>Flat annual pricing. No per-request billing.</h2>
+        <p class="lede">You pay for the number of applications you protect, not your traffic volume. Every licence includes Advisor and inline mode, the background Review queue, weekly digests, SSO, monthly compliance reports and tuning packs. Model analysis is optional.</p>
+      </div>
+
+      <div class="price-grid">
+        <article class="price-card reveal">
+          <div class="price-head">
+            <h3>Free evaluation</h3>
+            <p>1 application</p>
+          </div>
+          <p class="price"><span class="currency">€</span>0 <span class="per">for 30 days</span></p>
+          <ul class="ticks">
+            <li>Background Review queue &amp; digests</li>
+            <li>Compliance reporting &amp; tuning packs</li>
+            <li>No signup or licence file required</li>
+            <li>No payment card required</li>
+          </ul>
+          <a class="btn btn-ghost full" href="#try">Start 30-day evaluation</a>
+        </article>
+
+        <article class="price-card reveal">
+          <div class="price-head">
+            <h3>Starter</h3>
+            <p>1 production application</p>
+          </div>
+          <p class="price"><span class="currency">€</span>500<span class="per">/year</span></p>
+          <ul class="ticks">
+            <li>Advisor and inline mode included</li>
+            <li>Background Review queue &amp; digests</li>
+            <li>Monthly compliance reports &amp; tuning packs</li>
+            <li>Email support by the next working day</li>
+          </ul>
+          <a class="btn btn-ghost full" href="https://signup.leafmark.io/">Request a Starter licence</a>
+        </article>
+
+        <article class="price-card featured reveal">
+          <div class="price-head">
+            <h3>Team</h3>
+            <p>Up to 3 production applications</p>
+          </div>
+          <p class="price"><span class="currency">€</span>1,200<span class="per">/year</span></p>
+          <ul class="ticks">
+            <li>Background Review queue &amp; digests</li>
+            <li>Monthly compliance reports &amp; tuning packs</li>
+            <li>Additional applications at €300 each per year</li>
+            <li>Email support by the next working day</li>
+          </ul>
+          <a class="btn btn-primary full" href="https://signup.leafmark.io/">Request a Team licence</a>
+        </article>
+
+        <article class="price-card reveal">
+          <div class="price-head">
+            <h3>Organisation</h3>
+            <p>Up to 15 production applications</p>
+          </div>
+          <p class="price"><span class="currency">€</span>3,900<span class="per">/year</span></p>
+          <ul class="ticks">
+            <li>Review queue, assignment &amp; digests</li>
+            <li>Monthly compliance reports &amp; tuning packs</li>
+            <li>Quarterly tuning reviews</li>
+            <li>Support response within 4 working hours</li>
+          </ul>
+          <a class="btn btn-ghost full" href="https://signup.leafmark.io/">Request an Organisation licence</a>
+        </article>
+      </div>
+
+      <h3 class="services-title">How applications are counted</h3>
+      <p class="price-note">One host name counts as one application, whether you're running inline or reading audit logs in Advisor mode. So <code>www.example.com</code> and <code>api.example.com</code> count as two.</p>
+      <p class="price-note">Software updates and new OWASP CRS releases are included in all annual plans. Running more than 15 apps or prefer to order by invoice? Email <a href="mailto:hello@leafmark.io?subject=leafmark%20licence">hello@leafmark.io</a>.</p>
+
+      <p class="price-note">All prices exclude VAT. You run the servers and pay for your own LLM usage if you connect a hosted model.</p>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq">
+        <h3>Deployment</h3>
+        <details>
+          <summary>Where can I run it?</summary>
+          <p>Anywhere you run Linux containers or binaries: <a href="/docs/install-kubernetes/">Kubernetes</a>, <a href="/docs/install-compose/">Docker Compose</a> or a plain <a href="/docs/install-vm/">Linux VM</a>, on-prem or in your own cloud account.</p>
+        </details>
+        <details>
+          <summary>What do I need to get started?</summary>
+          <p>For Advisor, just a volume for state and read access to your Coraza or ModSecurity audit logs. For inline mode, network reachability to your app plus <a href="/docs/data-handling/#storage-locations">persistent storage</a> so your rules and history survive restarts.</p>
+        </details>
+        <details>
+          <summary>Is there a hosted SaaS version?</summary>
+          <p>No. You host it yourself during the 30-day evaluation and in production, so traffic and TLS keys never leave your infrastructure.</p>
+        </details>
+        <details>
+          <summary>Does this replace my CDN?</summary>
+          <p>Not at all. Keep Cloudflare, Fastly or whatever CDN you use for caching and DDoS absorption. In inline mode, leafmark sits behind it and inspects what comes through.</p>
+        </details>
+        <details>
+          <summary>Do I have to touch my application code?</summary>
+          <p>No. Advisor just tails audit logs, and inline mode runs as a reverse proxy in front of your app.</p>
+        </details>
+        <details>
+          <summary>Which WAFs work with Advisor?</summary>
+          <p>We parse <a href="/docs/advisor/">Coraza JSON</a> (<code>coraza-json</code>), <a href="/docs/advisor/#modsecurity-v3-and-nginx-json">ModSecurity v3 JSON</a> (<code>modsec-json</code>, which covers NGINX and Kubernetes <code>ingress-nginx</code>) and <a href="/docs/advisor/#modsecurity-v2-and-apache-serial">ModSecurity v2 serial logs</a> (<code>modsec-serial</code>, common on Apache).</p>
+        </details>
+        <details>
+          <summary>What happens if leafmark goes down or restarts?</summary>
+          <p>In Advisor mode, log ingestion just pauses until it's back up. Live traffic isn't affected because your existing WAF is still doing the blocking.</p>
+          <p>If you run a single inline container, traffic fails while that container restarts. For production zero-downtime setups, run two or more stateless worker replicas (<code>-role=worker</code>) connected to a console node (<code>-role=console</code>). Workers keep a local copy of the rules and keep serving even if the console restarts. Full setup in <a href="/docs/availability/">availability and recovery</a>.</p>
+        </details>
+        <details>
+          <summary>Do I need someone watching WAF logs every day?</summary>
+          <p>No. leafmark runs background analysis every 15 minutes, groups recurring false positives, flags sudden 24-hour rule spikes against your 7-day history, and reminds you when old exclusions haven't matched in 60 days. Turn on weekly email digests (<code>-triage-digest=weekly</code>) and check in when something actually needs a decision. See <a href="/docs/review-queue/">Background analysis &amp; Review queue</a>.</p>
+        </details>
+        <details>
+          <summary>How much latency does inline mode add?</summary>
+          <p>Advisor adds 0 ms because it's out of band. Inline mode added 2.1 ms to median response time in our CRS paranoia level 1 test, and model calls never block requests. Check <a href="/docs/performance/">performance and latency</a> for the full test details and how to benchmark it on your own hardware.</p>
+        </details>
+        <h3>Security and data privacy</h3>
+        <details>
+          <summary>Does anything get sent back to leafmark.io?</summary>
+          <p>No. Licence signatures are checked locally and there's no telemetry. Support only ever sees what you choose to <a href="/docs/support/">send us</a>. Our <a href="privacy.html">privacy policy</a> covers the contact details you submit if you request a licence.</p>
+        </details>
+        <details>
+          <summary>Do I have to hand over my TLS private key?</summary>
+          <p>Not in Advisor mode, and not in inline mode either if your ingress already terminates TLS. Only supply a cert and key if you specifically want leafmark to terminate TLS itself.</p>
+        </details>
+        <details>
+          <summary>How do I stop traffic from bypassing leafmark?</summary>
+          <p>Lock down your app with firewall rules or Kubernetes network policies so only leafmark can reach it. You can also turn on mutual TLS between leafmark and your origin. More in <a href="security.html">deployment security</a>.</p>
+        </details>
+        <h3>Model analysis</h3>
+        <details>
+          <summary>Do I need an LLM to use leafmark?</summary>
+          <p>No. Rule inspection, blocking, the Why? panel and manual rule editing all work without one. <a href="/docs/models/">Connecting a local or hosted model</a> is optional and only helps explain matches and draft exclusions faster.</p>
+        </details>
+        <details>
+          <summary>What actually gets sent to the model?</summary>
+          <p>Only a summary of the specific request you ask it to analyse. Auth and cookie headers are stripped and <a href="/docs/models/#request-data">recognised sensitive fields are redacted</a>, though free-form request bodies can still contain personal or confidential data.</p>
+        </details>
+        <details>
+          <summary>Can the model block traffic on its own?</summary>
+          <p>Never. Blocking is strictly deterministic: your existing WAF in Advisor mode, or Coraza's active SecLang rules in inline mode. Operators can opt into automatic promotion for eligible exclusions, but the model itself never sits inline.</p>
+        </details>
+        <details>
+          <summary>How do I know a suggested exclusion is safe?</summary>
+          <p>Before applying anything, you see the original request, the exact SecLang rule being proposed, and the <a href="/docs/advisor/#validation-and-export">validation and replay results</a>.</p>
+        </details>
+        <h3>Licensing and support</h3>
+        <details>
+          <summary>Do all plans include compliance reports?</summary>
+          <p>Yes, including the 30-day evaluation. Pick a host name and calendar month to generate the PDF. If your evaluation crosses a month boundary, you can pull a report for both months.</p>
+        </details>
+        <details>
+          <summary>Do the reports certify NIS2 compliance?</summary>
+          <p>No report can certify compliance on its own. They give auditors concrete records of WAF activity, rule changes and resolution times as supporting evidence.</p>
+        </details>
+        <details>
+          <summary>Are tuning packs an extra add-on?</summary>
+          <p>No, <a href="/docs/tuning-packs/">tuning packs</a> come with every plan. The optional monthly tuning service is only if you want us to spend hands-on time triaging false positives and writing custom exclusions with you.</p>
+        </details>
+        <details>
+          <summary>Starter, Team or Organisation: which one makes sense?</summary>
+          <p>Starter covers 1 production application at €500/year. Team covers up to 3 production apps at €1,200/year, with extra apps at €300/year each. Once you hit 12 apps, the price matches Organisation, which covers up to 15 apps and adds quarterly tuning reviews plus 4-hour support response times.</p>
+        </details>
+        <details>
+          <summary>What happens if a licence expires?</summary>
+          <p>Your WAF keeps inspecting and blocking traffic. During the grace period built into your licence, you can still edit rules. After that, the console switches to read-only until you drop in a <a href="/docs/licence/#renewal">renewed licence file</a>.</p>
+        </details>
+        <details>
+          <summary>Is leafmark open source?</summary>
+          <p>No, it's commercial software built on top of Coraza and the OWASP Core Rule Set. Paying customers can request source-review access.</p>
+        </details>
+        <details>
+          <summary>How do I try it?</summary>
+          <p>Just pull the image or binary and start it with no licence file. That kicks off a 30-day evaluation right away with no signup form. Check <a href="#try">the commands below</a> or the <a href="/docs/getting-started/">install guide</a>. If you need a signed evaluation file for an air-gapped network or want setup help, use the <a href="https://signup.leafmark.io/">licence request form</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-pilot" id="try">
+    <div id="pilot" class="wrap pilot-grid reveal">
+      <div>
+        <p class="eyebrow">30-day evaluation · no signup needed</p>
+        <h2>Try it on your own machine</h2>
+        <p class="lede">Pull the image and run it without a licence file. You get Advisor mode, inline mode, compliance reports and tuning packs for 30 days.</p>
+
+        <div class="quickstart-block">
+          <h4>Advisor mode (read existing WAF audit logs)</h4>
+          <pre class="quickstart-code"><code>docker run --rm -p 127.0.0.1:8081:8081 \
+  -v /var/log/waf:/logs:ro -v leafmark-data:/data \
+  registry.leafmark.io/leafmark:0.9.10 \
+  -role=advisor -advisor-input=/logs/audit.log \
+  -data-dir=/data -admin=:8081 -admin-secure-cookies=false</code></pre>
+          <p class="fine">Defaults to <code>coraza-json</code>. Add <code>-advisor-format=modsec-json</code> for NGINX / <code>ingress-nginx</code> or <code>-advisor-format=modsec-serial</code> for Apache ModSecurity v2.</p>
+        </div>
+
+        <div class="quickstart-block">
+          <h4>Inline mode (observe traffic to a local app)</h4>
+          <pre class="quickstart-code"><code>docker run --rm --add-host=host.docker.internal:host-gateway \
+  -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 \
+  -v leafmark-data:/data \
+  -e LEAFMARK_UPSTREAM=http://host.docker.internal:3000 \
+  registry.leafmark.io/leafmark:0.9.10 \
+  -data-dir=/data -mode=observe -admin-secure-cookies=false</code></pre>
+        </div>
+
+        <div class="quickstart-links">
+          <a href="/demo/">Interactive browser demo →</a>
+          <a href="/docs/getting-started/#try-it-locally-in-60-seconds">60-second local demo →</a>
+          <a href="/docs/getting-started/#try-advisor-locally-in-60-seconds">60-second Advisor demo →</a>
+          <a href="/docs/getting-started/">Full installation guide →</a>
+          <a href="/docs/advisor/">Advisor setup →</a>
+          <a href="/docs/install-kubernetes/">Helm chart →</a>
+        </div>
+      </div>
+      <div class="pilot-form">
+        <h3>Need a signed licence?</h3>
+        <p>Ready for a commercial Starter, Team or Organisation licence, or need a signed evaluation file for an air-gapped environment?</p>
+        <a class="btn btn-primary full" href="https://signup.leafmark.io/">Request a licence</a>
+        <p class="fine">Or email <a href="mailto:hello@leafmark.io?subject=leafmark%20licence">hello@leafmark.io</a> directly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="./" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Self-hosted web application firewall and rule tuning for Coraza and ModSecurity.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Product</h4>
+        <a href="#why">Why</a>
+        <a href="#how">Inline mode</a>
+        <a href="#deploy">Advisor mode</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="/modsecurity/">For ModSecurity</a>
+        <a href="/guides/">Technical guides</a>
+        <a href="/demo/">Interactive demo</a>
+        <a href="/docs/">Documentation</a>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a href="#faq">FAQ</a>
+        <a href="security.html">Security</a>
+        <a href="assets/leafmark-brand.zip?v=48" download>Brand assets</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="subprocessors.html">Subprocessors</a>
+        <a href="status.html">Status</a>
+        <a href=".well-known/security.txt">security.txt</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:hello@leafmark.io">hello@leafmark.io</a>
+        <a href="mailto:security@leafmark.io">security@leafmark.io</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 leafmark.io. All rights reserved.</span>
+    <span>Built in the EU on Coraza and OWASP CRS · No cookies, no analytics.</span>
+  </div>
+</footer>
+
+<script src="main.js?v=20261213anim" defer></script>
+</body>
+</html>

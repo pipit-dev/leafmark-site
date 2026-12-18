@@ -1,0 +1,369 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licence management — leafmark docs</title>
+  <meta name="description" content="Install or renew a licence, check its validity and see which features are available during evaluation.">
+  <link rel="canonical" href="https://leafmark.io/docs/licence/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/" class="active" aria-current="page">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Getting started</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Getting started</p>
+      <h1>Licence management</h1>
+      <p class="docs-lede">Install or renew a licence, check its validity and see which features are available during evaluation.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#installing-a-licence">Installing a licence</a></li><li class="lvl2"><a href="#renewal">Renewal</a></li><li class="lvl3"><a href="#licence-file">Licence file</a></li><li class="lvl3"><a href="#environment-variable">Environment variable</a></li><li class="lvl3"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#licence-states">Licence states</a></li><li class="lvl2"><a href="#feature-access">Feature access</a></li><li class="lvl2"><a href="#evaluation">Evaluation</a></li><li class="lvl2"><a href="#request-a-signed-evaluation-licence-or-guided-pilot">Request a signed evaluation licence or guided pilot</a></li><li class="lvl2"><a href="#verification-keys">Verification keys</a></li><li class="lvl2"><a href="#issue-a-licence-in-the-control-portal">Issue a licence in the control portal</a></li><li class="lvl3"><a href="#create-the-licence-record">Create the licence record</a></li><li class="lvl3"><a href="#sign-in-the-portal">Sign in the portal</a></li><li class="lvl3"><a href="#sign-offline">Sign offline</a></li><li class="lvl3"><a href="#delivery-and-revocation">Delivery and revocation</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>A leafmark licence specifies the edition, application count, available features
+and expiry date. The instance verifies the licence’s Ed25519 signature locally.
+It needs no internet connection or external activation service.</p>
+<p>You can <a href="#evaluation">evaluate leafmark</a> for 30 days without a licence file.</p>
+<p><strong>Licence expiry does not interrupt inline traffic inspection.</strong> leafmark
+continues to inspect traffic in the configured mode, even when the admin
+console becomes read-only.</p>
+<p><a id="supplying-the-file"></a></p>
+<h2 id="installing-a-licence">Installing a licence</h2>
+<p>A licence file contains a single line of digitally signed text. Choose one
+of the following methods. If you configure several, the first applicable
+method in the table takes precedence.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line option</td>
+<td>Start leafmark with <code>-licence /path/to/leafmark.lic</code>.</td>
+</tr>
+<tr>
+<td>File path in an environment variable</td>
+<td>Set <code>LEAFMARK_LICENCE_FILE</code> to the path of the licence file.</td>
+</tr>
+<tr>
+<td>Licence text in an environment variable</td>
+<td>Set <code>LEAFMARK_LICENCE</code> to the signed text on one line.</td>
+</tr>
+<tr>
+<td>Default file location</td>
+<td>Place <code>leafmark.lic</code> in the directory specified by <code>-data-dir</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>For a file-based installation, make sure the account running leafmark can
+read the file. In a container, use the path as it appears inside the container.</p>
+<p>After installation, check the licence status and expiry date in the console
+or with <code>GET /api/licence</code>.</p>
+<h2 id="renewal">Renewal</h2>
+<p>Use the same method you used to install the licence. After renewal, confirm
+that the console or <code>GET /api/licence</code> shows the new expiry date.</p>
+<h3 id="licence-file">Licence file</h3>
+<p>Replace the file at its existing path and preserve its read permissions.
+leafmark checks the file every 60 seconds. You do not need to restart the
+service if the running instance can see the replacement file.</p>
+<h3 id="environment-variable">Environment variable</h3>
+<p>Replace the value of <code>LEAFMARK_LICENCE</code> with the new signed text. Restart
+the service or recreate the container so it receives the updated environment.</p>
+<h3 id="kubernetes">Kubernetes</h3>
+<p>The Helm chart reads the licence from a Kubernetes Secret into the pod’s
+environment. Update the <code>leafmark.lic</code> entry in the Secret, then restart
+the pod. Schedule the restart during a maintenance window. In inline mode,
+requests routed through the pod fail while it is unavailable. See
+<a href="/docs/availability/">Availability and recovery</a>.</p>
+<p><a id="states"></a></p>
+<h2 id="licence-states">Licence states</h2>
+<p>The <code>state</code> field in <code>GET /api/licence</code> indicates whether the instance is
+licensed, in evaluation or operating with a read-only console.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>When it applies</th>
+<th>Console access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>valid</code></td>
+<td>More than 30 days remain before expiry.</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td><code>expiring</code></td>
+<td>30 days or fewer remain before expiry.</td>
+<td>Read and write, with a warning</td>
+</tr>
+<tr>
+<td><code>grace</code></td>
+<td>The licence has expired and its grace period is still in effect.</td>
+<td>Read and write, with a warning</td>
+</tr>
+<tr>
+<td><code>expired</code></td>
+<td>The licence and any grace period have ended.</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td><code>evaluation</code></td>
+<td>No usable licence is installed and the initial 30-day evaluation is active.</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td><code>evaluation_ended</code></td>
+<td>The evaluation has ended and no usable licence is installed.</td>
+<td>Read-only</td>
+</tr>
+</tbody>
+</table>
+<p>In read-only mode, requests to change configuration return HTTP 403.
+You can still sign in, sign out and complete initial setup.</p>
+<p>If leafmark cannot read or verify a licence, or the licence is not yet valid,
+the console reports the reason. The original evaluation dates still apply.
+Installing an invalid licence does not start a new evaluation.</p>
+<p><a id="features"></a></p>
+<h2 id="feature-access">Feature access</h2>
+<p>Check the <code>features</code> field in <code>GET /api/licence</code> to see which features the
+instance reports as available. leafmark ignores unknown feature names.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Licence identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/docs/models/">Language model analysis</a></td>
+<td><code>llm</code></td>
+</tr>
+<tr>
+<td>Automatic rule promotion</td>
+<td><code>autopromote</code></td>
+</tr>
+<tr>
+<td><a href="/docs/advisor/">Advisor mode</a></td>
+<td><code>advisor</code></td>
+</tr>
+<tr>
+<td><a href="/docs/configuration/#oidc-single-sign-on">Single sign-on</a></td>
+<td><code>sso</code></td>
+</tr>
+<tr>
+<td><a href="/docs/compliance-report/">Compliance reports</a></td>
+<td><code>compliance</code></td>
+</tr>
+</tbody>
+</table>
+<p>The evaluation, Starter, Team and Organisation all include monthly compliance reports.
+Starter, Team and Organisation also have access with older licence files that omit
+<code>compliance</code>. Access continues through the grace period and ends when the
+console becomes read-only.</p>
+<p>All editions include <a href="/docs/tuning-packs/">tuning packs</a>. The current release
+reports <code>sso</code> in the licence API but does not check it when you enable
+single sign-on.</p>
+<h2 id="evaluation">Evaluation</h2>
+<p>A new instance without a licence gives you access to all features for
+30 days — <strong>no signup or licence file is required</strong>. Pull the container image
+or run the binary directly; the database records when the instance first
+started. Install a valid licence before the evaluation ends to keep the
+console writable.</p>
+<h2 id="request-a-signed-evaluation-licence-or-guided-pilot">Request a signed evaluation licence or guided pilot</h2>
+<p>If your procurement process requires a signed evaluation licence file, or if
+you want a <a href="https://leafmark.io/#pricing">60-day guided pilot</a> with setup
+assistance, complete the <a href="https://signup.leafmark.io/">licence request form</a>.
+We’ll email the signed licence and tailored instructions for your environment.</p>
+<h2 id="verification-keys">Verification keys</h2>
+<p>Releases from <code>v0.6.0</code> include the <code>k1</code> public key. If an older build
+supports runtime verification keys, configure these environment variables
+and restart the service.</p>
+<table>
+<thead>
+<tr>
+<th>Environment variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEAFMARK_LICENCE_PUBLIC_KEY</code></td>
+<td>Base64-encoded public key supplied with the licence</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_LICENCE_PUBLIC_KEY_ID</code></td>
+<td>Identifier of the corresponding public key</td>
+</tr>
+</tbody>
+</table>
+<h2 id="issue-a-licence-in-the-control-portal">Issue a licence in the control portal</h2>
+<p>This procedure is for licence administrators. To install a licence you
+received by email, see <a href="#installing-a-licence">Installing a licence</a>.</p>
+<h3 id="create-the-licence-record">Create the licence record</h3>
+<ol>
+<li>Open the <a href="https://control.leafmark.io/licences">licence register</a>.</li>
+<li>Enter the customer and company details, email address and site domain.</li>
+<li>Select the edition and set <strong>Applications</strong> to the total covered by the
+licence. Count each distinct host name once, whether leafmark protects it
+inline or reads its logs in Advisor mode. For example, <code>www.example.com</code>
+and <code>api.example.com</code> count as two applications.</li>
+<li>Review the features, start date, expiry date and grace period. Add the
+order reference and any internal notes.</li>
+</ol>
+<p>Starter includes one production application. Team includes three production
+applications plus any additional applications purchased. Organisation covers up
+to 15. The portal and the offline signing tool automatically include
+<code>compliance</code> for all annual editions. Leave <strong>Compliance reports</strong> selected for
+evaluation licences and guided pilots.</p>
+<h3 id="sign-in-the-portal">Sign in the portal</h3>
+<p>If the control service has a signing key, select <strong>Save and sign</strong>.
+The service reads the private key from <code>LEAFMARK_CONTROL_LICENCE_KEY_FILE</code>.
+It never stores the key in the control database. Keep the key outside
+database backups and restrict read access to the control service.</p>
+<h3 id="sign-offline">Sign offline</h3>
+<p>If the control service has no signing key, select <strong>Save draft</strong>. On the
+signing host, substitute the key path and the values from the draft in
+the following example.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">leafmark-licence sign -key k1.private -key-id k1 -id lic_example <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -customer <span class="s2">&#34;Acme Ltd&#34;</span> -edition team -apps <span class="m">3</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -features llm,autopromote,advisor,sso <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -not-before 2026-12-12 -expires 2027-12-12 -grace-days <span class="m">14</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  -out acme.lic
+</span></span></code></pre><p>Paste the single line from <code>acme.lic</code> into <strong>Attach a signed licence</strong> on
+the draft. If <code>LEAFMARK_CONTROL_LICENCE_PUBLIC_KEY</code> is configured, the portal
+verifies the signature before storing the licence.</p>
+<h3 id="delivery-and-revocation">Delivery and revocation</h3>
+<p>Email the signed licence from the licence record. The register retains the
+signed file, key ID and audit history.</p>
+<p>Revoking a licence in the register does not invalidate an installed copy.
+The instance verifies the file offline, so the signed expiry date and grace
+period still apply.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/getting-started/"><span>Previous</span><b>Installation and initial setup</b></a>
+        <a class="next" href="/docs/install-compose/"><span>Next</span><b>Docker Compose</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#installing-a-licence">Installing a licence</a></li><li class="lvl2"><a href="#renewal">Renewal</a></li><li class="lvl3"><a href="#licence-file">Licence file</a></li><li class="lvl3"><a href="#environment-variable">Environment variable</a></li><li class="lvl3"><a href="#kubernetes">Kubernetes</a></li><li class="lvl2"><a href="#licence-states">Licence states</a></li><li class="lvl2"><a href="#feature-access">Feature access</a></li><li class="lvl2"><a href="#evaluation">Evaluation</a></li><li class="lvl2"><a href="#request-a-signed-evaluation-licence-or-guided-pilot">Request a signed evaluation licence or guided pilot</a></li><li class="lvl2"><a href="#verification-keys">Verification keys</a></li><li class="lvl2"><a href="#issue-a-licence-in-the-control-portal">Issue a licence in the control portal</a></li><li class="lvl3"><a href="#create-the-licence-record">Create the licence record</a></li><li class="lvl3"><a href="#sign-in-the-portal">Sign in the portal</a></li><li class="lvl3"><a href="#sign-offline">Sign offline</a></li><li class="lvl3"><a href="#delivery-and-revocation">Delivery and revocation</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

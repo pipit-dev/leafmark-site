@@ -1,0 +1,263 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release verification — leafmark docs</title>
+  <meta name="description" content="Check signatures and checksums and download the software bill of materials (SBOM) and build provenance.">
+  <link rel="canonical" href="https://leafmark.io/docs/verify/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/" class="active" aria-current="page">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Security</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Security</p>
+      <h1>Release verification</h1>
+      <p class="docs-lede">Check signatures and checksums and download the software bill of materials (SBOM) and build provenance.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#release-files-and-evidence">Release files and evidence</a></li><li class="lvl2"><a href="#prepare-the-verification-environment">Prepare the verification environment</a></li><li class="lvl2"><a href="#container-images-and-helm-chart">Container images and Helm chart</a></li><li class="lvl3"><a href="#build-provenance-and-software-bill-of-materials">Build provenance and software bill of materials</a></li><li class="lvl2"><a href="#supply-chain-checks">Supply-chain checks</a></li><li class="lvl2"><a href="#offline-archive">Offline archive</a></li><li class="lvl2"><a href="#standalone-binaries">Standalone binaries</a></li><li class="lvl2"><a href="#rebuild-from-source">Rebuild from source</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Before installing or upgrading leafmark, follow the instructions for your
+<a href="#container-images-and-helm-chart">container image or Helm chart</a>,
+<a href="#offline-archive">offline archive</a> or <a href="#standalone-binaries">standalone binary</a>.</p>
+<h2 id="release-files-and-evidence">Release files and evidence</h2>
+<p>On the <a href="https://github.com/pipit-dev/leafmark-releases/releases">releases page</a>,
+select the tag that matches your installation and expand <strong>Assets</strong>.
+For a new deployment, check <a href="/docs/security-maintenance/">which version receives security fixes</a>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>leafmark-sbom.json</code></td>
+<td>The software bill of materials (SBOM) lists the packages in the application image and their versions.</td>
+</tr>
+<tr>
+<td><code>leafmark-provenance.json</code></td>
+<td>Build details and inputs for the application image.</td>
+</tr>
+<tr>
+<td><code>SHA256SUMS</code></td>
+<td>Checksums for the standalone Linux binaries. The offline archive contains a separate manifest.</td>
+</tr>
+<tr>
+<td><code>SHA256SUMS.cosign.bundle</code></td>
+<td>Signature and certificate for the binary checksum manifest.</td>
+</tr>
+</tbody>
+</table>
+<p>For containers, <a href="#container-images-and-helm-chart">verify the image signature</a>
+with Cosign. Keep the release tag and verified digest with your deployment
+records. You can also <a href="#build-provenance-and-software-bill-of-materials">export the SBOM and provenance</a>
+directly from the image index.</p>
+<h2 id="prepare-the-verification-environment">Prepare the verification environment</h2>
+<p>Use a Linux host with internet access, Cosign and <code>sha256sum</code>. For container
+images, install Docker with the Buildx plugin. For the offline archive,
+you also need <code>tar</code>.</p>
+<p>Set the release tag in the shell you will use for verification. The signing
+identity includes the leading <code>v</code> in <code>v0.9.10</code>. The image and Helm chart use
+<code>0.9.10</code>. The following commands derive both values from <code>TAG</code>.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nv">TAG</span><span class="o">=</span>v0.9.10
+</span></span><span class="line"><span class="cl"><span class="nv">VERSION</span><span class="o">=</span><span class="si">${</span><span class="nv">TAG</span><span class="p">#v</span><span class="si">}</span>
+</span></span><span class="line"><span class="cl"><span class="nv">IDENTITY</span><span class="o">=</span><span class="s2">&#34;https://github.com/pipit-dev/leafmark/.github/workflows/release.yml@refs/tags/</span><span class="nv">$TAG</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">ISSUER</span><span class="o">=</span>https://token.actions.githubusercontent.com
+</span></span></code></pre><h2 id="container-images-and-helm-chart">Container images and Helm chart</h2>
+<p>The first command verifies the container image. The second verifies the
+Helm chart. If you deploy with Helm, verify both.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">cosign verify --certificate-identity <span class="s2">&#34;</span><span class="nv">$IDENTITY</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --certificate-oidc-issuer <span class="s2">&#34;</span><span class="nv">$ISSUER</span><span class="s2">&#34;</span> <span class="s2">&#34;registry.leafmark.io/leafmark:</span><span class="nv">$VERSION</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">cosign verify --certificate-identity <span class="s2">&#34;</span><span class="nv">$IDENTITY</span><span class="s2">&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --certificate-oidc-issuer <span class="s2">&#34;</span><span class="nv">$ISSUER</span><span class="s2">&#34;</span> <span class="s2">&#34;registry.leafmark.io/charts/leafmark:</span><span class="nv">$VERSION</span><span class="s2">&#34;</span>
+</span></span></code></pre><p>Stop if verification fails. For production deployments, use the verified
+image digest so that Docker retrieves the exact image you checked. Replace
+<code>&lt;digest&gt;</code> with the full digest, including the <code>sha256:</code> prefix.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker pull <span class="s2">&#34;registry.leafmark.io/leafmark@&lt;digest&gt;&#34;</span>
+</span></span></code></pre><h3 id="build-provenance-and-software-bill-of-materials">Build provenance and software bill of materials</h3>
+<p>To retrieve the records for the exact image you verified, replace
+<code>&lt;digest&gt;</code> with its full digest, including <code>sha256:</code>. Buildx reads both
+records from the signed image index.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nv">IMAGE</span><span class="o">=</span><span class="s1">&#39;registry.leafmark.io/leafmark@&lt;digest&gt;&#39;</span>
+</span></span><span class="line"><span class="cl">docker buildx imagetools inspect --format <span class="s1">&#39;{{json .Provenance}}&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  <span class="s2">&#34;</span><span class="nv">$IMAGE</span><span class="s2">&#34;</span> &gt; leafmark-provenance.json
+</span></span><span class="line"><span class="cl">docker buildx imagetools inspect --format <span class="s1">&#39;{{json .SBOM}}&#39;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  <span class="s2">&#34;</span><span class="nv">$IMAGE</span><span class="s2">&#34;</span> &gt; leafmark-sbom.json
+</span></span></code></pre><p>Check that both JSON files contain data for the platform you deploy.</p>
+<h2 id="supply-chain-checks">Supply-chain checks</h2>
+<p>The continuous integration workflow checks Go module integrity, dependency
+files, code formatting and build reproducibility. It also runs <code>go vet</code>,
+the Go race detector, <code>govulncheck</code>, <code>gosec</code> and <code>gitleaks</code>. Dependabot
+monitors Go modules, GitHub Actions and Docker files. The workflows pin
+GitHub Actions to commit hashes.</p>
+<p>The release workflow uses Trivy to scan the image. High or critical findings
+fail the scan. The workflow uses Cosign to sign the image, Helm chart and
+release checksums and to verify their signatures.</p>
+<h2 id="offline-archive">Offline archive</h2>
+<p>For <code>v0.9.10</code>, download <code>leafmark-v0.9.10-offline.tar.gz</code> and its <code>.sha256</code>
+file from the release assets. For another release, use the matching files
+and <code>TAG</code> value. Start in the download directory and use a new directory
+for extraction.</p>
+<p>Run each step in order and stop if any check fails. The first checksum
+detects damage to the downloaded archive. Cosign verifies the signature
+on the manifest inside it. The last command checks each extracted file
+listed in that manifest.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nv">ARCHIVE</span><span class="o">=</span><span class="s2">&#34;leafmark-</span><span class="nv">$TAG</span><span class="s2">-offline.tar.gz&#34;</span>
+</span></span><span class="line"><span class="cl">sha256sum -c <span class="s2">&#34;</span><span class="nv">$ARCHIVE</span><span class="s2">.sha256&#34;</span>
+</span></span><span class="line"><span class="cl">mkdir <span class="s2">&#34;offline-</span><span class="nv">$TAG</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">tar -xzf <span class="s2">&#34;</span><span class="nv">$ARCHIVE</span><span class="s2">&#34;</span> -C <span class="s2">&#34;offline-</span><span class="nv">$TAG</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> <span class="s2">&#34;offline-</span><span class="nv">$TAG</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">cosign verify-blob SHA256SUMS --bundle SHA256SUMS.cosign.bundle <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --certificate-identity <span class="s2">&#34;</span><span class="nv">$IDENTITY</span><span class="s2">&#34;</span> --certificate-oidc-issuer <span class="s2">&#34;</span><span class="nv">$ISSUER</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">sha256sum -c SHA256SUMS
+</span></span></code></pre><p>Once all checks pass, follow the <a href="/docs/install-offline/">offline installation guide</a>.</p>
+<h2 id="standalone-binaries">Standalone binaries</h2>
+<p>Download the binary for your architecture, <code>SHA256SUMS</code> and
+<code>SHA256SUMS.cosign.bundle</code> from the same release. Run the following commands
+in the directory containing those three files. Use the checksum manifest
+published alongside the binaries, not the one inside the offline archive.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">cosign verify-blob SHA256SUMS --bundle SHA256SUMS.cosign.bundle <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --certificate-identity <span class="s2">&#34;</span><span class="nv">$IDENTITY</span><span class="s2">&#34;</span> --certificate-oidc-issuer <span class="s2">&#34;</span><span class="nv">$ISSUER</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">sha256sum --ignore-missing -c SHA256SUMS
+</span></span></code></pre><p>The checksum command skips files you did not download. Confirm that it
+lists the exact binary you plan to install with an <code>OK</code> result, for example
+<code>leafmark-linux-amd64: OK</code>.</p>
+<h2 id="rebuild-from-source">Rebuild from source</h2>
+<p>This optional check is available to customers with source-review access. Use a
+Linux host and the Go version specified in <code>go.mod</code>. A cross-build from macOS
+can produce a different checksum.</p>
+<p>Run the script from the repository root. The example uses AMD64. For an
+ARM64 build, replace <code>amd64</code> with <code>arm64</code>.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">scripts/reproduce.sh <span class="s2">&#34;</span><span class="nv">$TAG</span><span class="s2">&#34;</span> amd64
+</span></span></code></pre><p>The script checks out the tag in a temporary directory, rebuilds the binary
+and compares the SHA-256 digest with the published checksum. A match returns
+exit status 0.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/data-protection/"><span>Previous</span><b>Data protection checklist</b></a>
+        <a class="next" href="/docs/security-reporting/"><span>Next</span><b>Reporting a security issue</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#release-files-and-evidence">Release files and evidence</a></li><li class="lvl2"><a href="#prepare-the-verification-environment">Prepare the verification environment</a></li><li class="lvl2"><a href="#container-images-and-helm-chart">Container images and Helm chart</a></li><li class="lvl3"><a href="#build-provenance-and-software-bill-of-materials">Build provenance and software bill of materials</a></li><li class="lvl2"><a href="#supply-chain-checks">Supply-chain checks</a></li><li class="lvl2"><a href="#offline-archive">Offline archive</a></li><li class="lvl2"><a href="#standalone-binaries">Standalone binaries</a></li><li class="lvl2"><a href="#rebuild-from-source">Rebuild from source</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

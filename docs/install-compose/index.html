@@ -1,0 +1,236 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Compose — leafmark docs</title>
+  <meta name="description" content="Deploy leafmark on a single Docker host with persistent storage and optional TLS termination using Caddy.">
+  <link rel="canonical" href="https://leafmark.io/docs/install-compose/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/" class="active" aria-current="page">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Installation and upgrades</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Installation and upgrades</p>
+      <h1>Docker Compose</h1>
+      <p class="docs-lede">Deploy leafmark on a single Docker host with persistent storage and optional TLS termination using Caddy.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#configure-the-service">Configure the service</a></li><li class="lvl2"><a href="#start-the-service">Start the service</a></li><li class="lvl2"><a href="#terminate-tls-with-caddy">Terminate TLS with Caddy</a></li><li class="lvl2"><a href="#change-settings">Change settings</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>Use Docker Compose to run leafmark in inline mode on a single Docker host.
+The service stores the database and rule files in the <code>leafmark-data</code> volume.</p>
+<p>For a new installation, use the files in <code>deploy/selfhosted/compose/</code> from
+the <a href="/docs/install-offline/">offline archive</a>. For an existing installation,
+follow <a href="/docs/upgrade/#docker-compose">Upgrades and rollback</a>.</p>
+<h2 id="configure-the-service">Configure the service</h2>
+<p>From the root of the extracted <a href="/docs/install-offline/">offline archive</a>, create
+the environment file. The file can contain licence text and credentials.
+Restrict access to the account that runs Compose.</p>
+<pre class="chroma"><code><span class="line"><span class="cl"><span class="nb">cd</span> deploy/selfhosted/compose
+</span></span><span class="line"><span class="cl">cp .env.example .env
+</span></span><span class="line"><span class="cl">chmod <span class="m">600</span> .env
+</span></span></code></pre><p>Edit <code>.env</code> before starting leafmark. Set <code>LEAFMARK_UPSTREAM</code> to an address
+the container can reach. The example <code>http://app:8080</code> assumes a service
+named <code>app</code> on the same Docker network. The supplied Compose file does not
+create that service. Inside the container, <code>127.0.0.1</code> refers to leafmark.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>What to set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEAFMARK_VERSION</code></td>
+<td>Image tag, for example <code>0.9.10</code> for release <code>v0.9.10</code>.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_IMAGE</code></td>
+<td>Optional full image reference pinned by digest. This overrides <code>LEAFMARK_VERSION</code>.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_UPSTREAM</code></td>
+<td>URL of the application that receives requests from leafmark.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_MODE</code></td>
+<td>Use <code>observe</code> while reviewing traffic. Set <code>block</code> to enforce the rules.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_DATA_BIND</code></td>
+<td>Host address and port for application traffic. The default is <code>127.0.0.1:8080</code>.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_LICENCE</code></td>
+<td>Signed licence text on one line. Leave empty for the 30-day evaluation.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_SITE_DOMAIN</code></td>
+<td>Public host name if you use the optional Caddy service.</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_ADMIN_SECURE_COOKIES</code></td>
+<td>Use <code>false</code> for local HTTP access and <code>true</code> for an HTTPS console.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="start-the-service">Start the service</h2>
+<p>Run the following commands from the directory containing <code>compose.yaml</code>.
+The first command checks the configuration. Resolve any errors before
+starting the service.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose --env-file .env config --quiet
+</span></span><span class="line"><span class="cl">docker compose --env-file .env up -d
+</span></span><span class="line"><span class="cl">docker compose ps
+</span></span><span class="line"><span class="cl">docker compose logs leafmark <span class="p">|</span> grep <span class="s1">&#39;first-run setup required&#39;</span>
+</span></span></code></pre><p>Check that <code>docker compose ps</code> shows the service running. By default,
+leafmark accepts application traffic on <code>127.0.0.1:8080</code> and serves the
+admin console on <code>127.0.0.1:8081</code>.</p>
+<p>Use the setup token from the logs to <a href="/docs/getting-started/#first-run-setup">create the first operator account
+and verify the installation</a>. Then
+configure your <a href="/docs/getting-started/#existing-reverse-proxy">existing reverse proxy</a>
+or use Caddy as described below.</p>
+<h2 id="terminate-tls-with-caddy">Terminate TLS with Caddy</h2>
+<p>To use the supplied Caddy service, point your application’s DNS record at
+the Docker host. Set <code>LEAFMARK_SITE_DOMAIN</code> in <code>.env</code> and make sure ports
+<code>80</code> and <code>443</code> are available. Run Compose with both files.</p>
+<pre class="chroma"><code><span class="line"><span class="cl">docker compose -f compose.yaml -f compose.caddy.yaml --env-file .env up -d
+</span></span></code></pre><p>Caddy forwards requests to <code>leafmark:8080</code>. The overlay sets
+<code>LEAFMARK_TRUSTED_PROXIES</code> to the Compose subnet (<code>172.28.0.0/16</code>).
+Use both files for subsequent configuration changes and upgrades.</p>
+<h2 id="change-settings">Change settings</h2>
+<p>Edit <code>.env</code> and repeat the <code>up -d</code> command you used to start the service.
+Compose recreates containers whose configuration has changed.</p>
+<p>Only variables mapped in the Compose file reach the container. For example,
+the supplied file passes <code>LEAFMARK_LLM_MODEL</code>, but the binary reads
+<code>LEAFMARK_MODEL</code>. Select the model in the console or map <code>LEAFMARK_MODEL</code>
+explicitly in a Compose override.</p>
+<p>See the <a href="/docs/configuration/">configuration reference</a> for additional settings
+and <a href="/docs/backup-restore/">Backup and restore</a> for instructions on backing up
+the data volume.</p>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/licence/"><span>Previous</span><b>Licence management</b></a>
+        <a class="next" href="/docs/install-kubernetes/"><span>Next</span><b>Kubernetes</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#configure-the-service">Configure the service</a></li><li class="lvl2"><a href="#start-the-service">Start the service</a></li><li class="lvl2"><a href="#terminate-tls-with-caddy">Terminate TLS with Caddy</a></li><li class="lvl2"><a href="#change-settings">Change settings</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>

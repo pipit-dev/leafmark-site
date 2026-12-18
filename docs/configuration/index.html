@@ -1,0 +1,876 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration reference — leafmark docs</title>
+  <meta name="description" content="Look up command-line options, environment variables and default values for the standalone installation.">
+  <link rel="canonical" href="https://leafmark.io/docs/configuration/">
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" href="/assets/leafmark-favicon.svg?v=48" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css">
+  <link rel="stylesheet" href="/docs/code.css">
+</head>
+<body class="docs-body">
+
+<header class="site-header scrolled docs-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="leafmark.io home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+      </svg>
+      <span>leafmark<span class="brand-dot">.io</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="/modsecurity/">ModSecurity</a>
+      <a href="/#how">Inline mode</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/guides/">Guides</a>
+      <a href="/demo/">Live demo</a>
+      <a class="active" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-primary nav-cta" href="/#try">Try for free</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<a class="skip-link" href="#docs-content">Skip to content</a>
+<div class="docs-layout wrap">
+  <button class="docs-menu-toggle" type="button" aria-expanded="false" aria-controls="docs-sidebar">Docs menu</button>
+  <aside class="docs-sidebar" id="docs-sidebar">
+    
+<div class="docs-search-wrap">
+  <label class="sr-only" for="docs-search">Search documentation</label>
+  <input id="docs-search" class="docs-search-input" type="search" placeholder="Search docs" data-docs-search autocomplete="off">
+  <div class="docs-search-menu" hidden></div>
+</div>
+<nav class="docs-nav" aria-label="Documentation">
+  
+  <div class="docs-nav-section">
+    <h3>Getting started</h3>
+    <a href="/docs/getting-started/">Installation and initial setup</a><a href="/docs/licence/">Licence management</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Installation and upgrades</h3>
+    <a href="/docs/install-compose/">Docker Compose</a><a href="/docs/install-kubernetes/">Kubernetes</a><a href="/docs/install-vm/">Linux virtual machine or server</a><a href="/docs/install-offline/">Offline installation</a><a href="/docs/upgrade/">Upgrades and rollback</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Operations and maintenance</h3>
+    <a href="/docs/advisor/">Advisor mode</a><a href="/docs/review-queue/">Background analysis &amp; Review queue</a><a href="/docs/tuning-packs/">Tuning packs</a><a href="/docs/compliance-report/">Compliance reports</a><a href="/docs/baseline/">Traffic baseline</a><a href="/docs/backup-restore/">Backup and restore</a><a href="/docs/support/">Diagnostic support bundles</a><a href="/docs/availability/">Availability and recovery</a><a href="/docs/client-ip/">Client IP addresses</a><a href="/docs/data-handling/">Data storage and retention</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Security</h3>
+    <a href="/docs/production-hardening/">Production hardening</a><a href="/docs/access-control/">Access-control matrix</a><a href="/docs/data-protection/">Data protection checklist</a><a href="/docs/verify/">Release verification</a><a href="/docs/security-reporting/">Reporting a security issue</a><a href="/docs/security-maintenance/">Security maintenance and supported versions</a>
+  </div>
+  
+  <div class="docs-nav-section">
+    <h3>Reference</h3>
+    <a href="/docs/configuration/" class="active" aria-current="page">Configuration reference</a><a href="/docs/models/">Language model configuration</a><a href="/docs/detection-evidence/">Detection test results</a><a href="/docs/performance/">Performance and latency</a>
+  </div>
+  
+</nav>
+<a class="docs-back" href="/">← Back to leafmark.io</a>
+
+  </aside>
+  <main class="docs-main" id="docs-content">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <article class="docs-article">
+      <p class="eyebrow">Reference</p>
+      <h1>Configuration reference</h1>
+      <p class="docs-lede">Look up command-line options, environment variables and default values for the standalone installation.</p>
+      
+      <details class="docs-toc-mobile">
+        <summary>On this page</summary>
+        <ul><li class="lvl2"><a href="#how-leafmark-selects-a-value">How leafmark selects a value</a></li><li class="lvl2"><a href="#instance">Instance</a></li><li class="lvl3"><a href="#licence-environment-variables">Licence environment variables</a></li><li class="lvl2"><a href="#data-plane">Data plane</a></li><li class="lvl2"><a href="#console-and-authentication">Console and authentication</a></li><li class="lvl3"><a href="#oidc-single-sign-on">OIDC single sign-on</a></li><li class="lvl2"><a href="#models">Models</a></li><li class="lvl2"><a href="#email">Email</a></li><li class="lvl2"><a href="#retention-and-advisor-mode">Retention and Advisor mode</a></li><li class="lvl2"><a href="#stateless-inline-workers-ha-mode">Stateless inline workers (HA mode)</a></li></ul>
+      </details>
+      
+      <div class="docs-content"><p>The tables list the defaults for the standalone binary. Docker Compose,
+Helm and systemd deployments can supply different values. Check the
+configuration for your deployment method before changing a setting.</p>
+<h2 id="how-leafmark-selects-a-value">How leafmark selects a value</h2>
+<ol>
+<li>An explicit command-line option takes precedence over its environment
+variable.</li>
+<li>If you omit the option, leafmark uses the environment variable when set.</li>
+<li>Otherwise, leafmark uses the default shown in the table.</li>
+</ol>
+<p>Two settings also depend on the database. When you change the WAF mode or
+model analysis mode in the console, leafmark saves the selection. On
+restart, the saved modes take precedence over <code>-mode</code> and <code>-llm-mode</code>.</p>
+<p>To <a href="/docs/models/#disable-analysis">disable model analysis</a> regardless of the
+saved mode, set <code>-no-llm</code> and leave <code>-llm-mode</code> at <code>off</code>.</p>
+<h2 id="instance">Instance</h2>
+<p>Use <code>-role</code> to choose inline or <a href="/docs/advisor/">Advisor mode</a>. Set <code>-data-dir</code>
+to keep the database, rule files and licence in one directory. Explicit
+file paths override the paths derived from this directory. See
+<a href="/docs/data-handling/#storage-locations">Storage locations</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-version</code></td>
+<td>—</td>
+<td><code>false</code></td>
+<td>Print version information and exit</td>
+</tr>
+<tr>
+<td><code>-role</code></td>
+<td><code>LEAFMARK_ROLE</code></td>
+<td><code>inline</code></td>
+<td><code>inline</code>, <code>advisor</code>, <code>console</code> or <code>worker</code></td>
+</tr>
+<tr>
+<td><code>-data-dir</code></td>
+<td><code>LEAFMARK_DATA_DIR</code></td>
+<td>empty</td>
+<td>Base directory for the database and rule files</td>
+</tr>
+<tr>
+<td><code>-seed-rules</code></td>
+<td><code>LEAFMARK_SEED_RULES</code></td>
+<td>empty</td>
+<td>Rules file copied to <code>tuning.conf</code> on first start only</td>
+</tr>
+<tr>
+<td><code>-licence</code></td>
+<td><code>LEAFMARK_LICENCE_FILE</code></td>
+<td>empty</td>
+<td>Path to the licence file</td>
+</tr>
+<tr>
+<td><code>-db</code></td>
+<td><code>LEAFMARK_DB</code></td>
+<td>empty</td>
+<td>SQLite database path. Without <code>-db</code> or <code>-data-dir</code>, inline mode uses memory and Advisor cannot start.</td>
+</tr>
+<tr>
+<td><code>-rules</code></td>
+<td><code>LEAFMARK_RULES</code></td>
+<td>empty</td>
+<td>SecLang file or directory loaded after CRS</td>
+</tr>
+<tr>
+<td><code>-rules-out</code></td>
+<td><code>LEAFMARK_RULES_OUT</code></td>
+<td>empty</td>
+<td>File for generated rules that pass validation. Setting a path enables automatic generation.</td>
+</tr>
+<tr>
+<td><code>-promoted-rules</code></td>
+<td><code>LEAFMARK_PROMOTED_RULES</code></td>
+<td>empty</td>
+<td>File for promoted rules (enables promotion)</td>
+</tr>
+<tr>
+<td><code>-tuning-packs</code></td>
+<td><code>LEAFMARK_TUNING_PACKS</code></td>
+<td>empty</td>
+<td>Optional directory of external tuning packs</td>
+</tr>
+<tr>
+<td><code>-plan</code></td>
+<td><code>LEAFMARK_PLAN</code></td>
+<td><code>self-hosted</code></td>
+<td>Display label shown in the console</td>
+</tr>
+<tr>
+<td><code>-site-domain</code></td>
+<td><code>LEAFMARK_SITE_DOMAIN</code></td>
+<td>empty</td>
+<td>Public site domain this instance protects</td>
+</tr>
+<tr>
+<td><code>-edge-target</code></td>
+<td><code>LEAFMARK_EDGE_TARGET</code></td>
+<td>empty</td>
+<td>DNS target for the site domain</td>
+</tr>
+</tbody>
+</table>
+<h3 id="licence-environment-variables">Licence environment variables</h3>
+<p>These variables have no command-line equivalents. To supply a file path,
+use <code>-licence</code> or <code>LEAFMARK_LICENCE_FILE</code>. To supply the signed text
+directly, use <code>LEAFMARK_LICENCE</code>. See <a href="/docs/licence/">Licence management</a>
+for verification keys and renewal instructions.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEAFMARK_LICENCE</code></td>
+<td>Empty</td>
+<td>Signed licence text</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_LICENCE_PUBLIC_KEY</code></td>
+<td>Empty</td>
+<td>Additional Base64-encoded Ed25519 verification key</td>
+</tr>
+<tr>
+<td><code>LEAFMARK_LICENCE_PUBLIC_KEY_ID</code></td>
+<td><code>k1</code></td>
+<td>Key ID for the supplied key. A runtime key replaces the compiled key with the same ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-plane">Data plane</h2>
+<p>In inline mode, <code>-listen</code> sets the address that receives application traffic.
+Set <code>-upstream</code> to the application’s own URL. Using the same address for
+both settings creates a forwarding loop.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-listen</code></td>
+<td><code>LEAFMARK_LISTEN</code></td>
+<td><code>:8080</code></td>
+<td>Data-plane listen address</td>
+</tr>
+<tr>
+<td><code>-upstream</code></td>
+<td><code>LEAFMARK_UPSTREAM</code></td>
+<td><code>http://127.0.0.1:9090</code></td>
+<td>Application URL to forward requests to</td>
+</tr>
+<tr>
+<td><code>-mode</code></td>
+<td><code>LEAFMARK_MODE</code></td>
+<td><code>observe</code></td>
+<td>Initial mode: <code>observe</code> or <code>block</code></td>
+</tr>
+<tr>
+<td><code>-paranoia</code></td>
+<td><code>LEAFMARK_PARANOIA</code></td>
+<td><code>0</code></td>
+<td>CRS paranoia level 1-4; <code>0</code> keeps the CRS default (1). Higher levels detect more encoded attacks with more false positives</td>
+</tr>
+<tr>
+<td><code>-max-body</code></td>
+<td><code>LEAFMARK_MAX_BODY</code></td>
+<td><code>0</code></td>
+<td>Maximum buffered body (0 = 12 MiB)</td>
+</tr>
+<tr>
+<td><code>-inspect-body-limit</code></td>
+<td><code>LEAFMARK_INSPECT_BODY_LIMIT</code></td>
+<td><code>65536</code></td>
+<td>Maximum form or JSON body size in bytes</td>
+</tr>
+<tr>
+<td><code>-inspect-multipart</code></td>
+<td><code>LEAFMARK_INSPECT_MULTIPART</code></td>
+<td><code>false</code></td>
+<td>Parse multipart/form-data bodies. Off by default; parsing cost grows with body size</td>
+</tr>
+<tr>
+<td><code>-inspect-concurrency</code></td>
+<td><code>LEAFMARK_INSPECT_CONCURRENCY</code></td>
+<td><code>0</code></td>
+<td>Concurrent body inspections (0 = CPU count)</td>
+</tr>
+<tr>
+<td><code>-inspect-wait</code></td>
+<td><code>LEAFMARK_INSPECT_WAIT</code></td>
+<td><code>200ms</code></td>
+<td>Wait for an inspection slot</td>
+</tr>
+<tr>
+<td><code>-rate-limit</code></td>
+<td><code>LEAFMARK_RATE_LIMIT</code></td>
+<td><code>0</code></td>
+<td>Requests/second per client (0 disables)</td>
+</tr>
+<tr>
+<td><code>-rate-burst</code></td>
+<td><code>LEAFMARK_RATE_BURST</code></td>
+<td><code>0</code></td>
+<td>Rate-limit burst</td>
+</tr>
+<tr>
+<td><code>-response-body-limit</code></td>
+<td><code>LEAFMARK_RESPONSE_BODY_LIMIT</code></td>
+<td><code>0</code></td>
+<td>Response body bytes inspected (0 = headers only)</td>
+</tr>
+<tr>
+<td><code>-trusted-proxies</code></td>
+<td><code>LEAFMARK_TRUSTED_PROXIES</code></td>
+<td>empty</td>
+<td>Comma-separated IPs/CIDRs, or <code>none</code></td>
+</tr>
+<tr>
+<td><code>-capture-all</code></td>
+<td><code>LEAFMARK_CAPTURE_ALL</code></td>
+<td><code>false</code></td>
+<td>Record every request in the console</td>
+</tr>
+<tr>
+<td><code>-baseline</code></td>
+<td><code>LEAFMARK_BASELINE</code></td>
+<td><code>true</code></td>
+<td>Record a traffic baseline in observe mode</td>
+</tr>
+<tr>
+<td><code>-baseline-min-samples</code></td>
+<td><code>LEAFMARK_BASELINE_MIN_SAMPLES</code></td>
+<td><code>20</code></td>
+<td>Minimum number of allowed requests per route</td>
+</tr>
+<tr>
+<td><code>-historical-preview</code></td>
+<td><code>LEAFMARK_HISTORICAL_PREVIEW</code></td>
+<td><code>false</code></td>
+<td>Enable operator <a href="/docs/review-queue/#preview-impact">impact previews</a> in inline and Advisor modes</td>
+</tr>
+<tr>
+<td><code>-triage-interval</code></td>
+<td><code>LEAFMARK_TRIAGE_INTERVAL</code></td>
+<td><code>15m</code></td>
+<td>Interval between background traffic analysis passes for the Review queue (<code>0</code> disables)</td>
+</tr>
+<tr>
+<td><code>-triage-llm-max-per-hour</code></td>
+<td><code>LEAFMARK_TRIAGE_LLM_MAX_PER_HOUR</code></td>
+<td><code>5</code></td>
+<td>Maximum background model investigations per hour when LLM mode is <code>auto</code></td>
+</tr>
+<tr>
+<td><code>-triage-review-days</code></td>
+<td><code>LEAFMARK_TRIAGE_REVIEW_DAYS</code></td>
+<td><code>60</code></td>
+<td>Days without recorded matches before surfacing an active exclusion for review</td>
+</tr>
+<tr>
+<td><code>-triage-digest</code></td>
+<td><code>LEAFMARK_TRIAGE_DIGEST</code></td>
+<td><code>off</code></td>
+<td>Scheduled Review queue digest cadence (<code>off</code>, <code>daily</code> or <code>weekly</code>)</td>
+</tr>
+<tr>
+<td><code>-triage-digest-to</code></td>
+<td><code>LEAFMARK_TRIAGE_DIGEST_TO</code></td>
+<td>empty</td>
+<td>Comma-separated email addresses receiving scheduled Review queue digests</td>
+</tr>
+<tr>
+<td><code>-capture-log</code></td>
+<td><code>LEAFMARK_CAPTURE_LOG</code></td>
+<td>empty</td>
+<td>Append captures as JSON lines</td>
+</tr>
+<tr>
+<td><code>-cert</code> / <code>-key</code></td>
+<td><code>LEAFMARK_CERT</code> / <code>LEAFMARK_KEY</code></td>
+<td>empty</td>
+<td>Data-plane TLS certificate and key</td>
+</tr>
+<tr>
+<td><code>-upstream-tls-name</code></td>
+<td><code>LEAFMARK_UPSTREAM_TLS_NAME</code></td>
+<td>empty</td>
+<td>TLS SNI/verification name for the upstream</td>
+</tr>
+<tr>
+<td><code>-upstream-insecure</code></td>
+<td><code>LEAFMARK_UPSTREAM_INSECURE</code></td>
+<td><code>false</code></td>
+<td>Skip upstream TLS verification</td>
+</tr>
+<tr>
+<td><code>-upstream-client-cert</code> / <code>-upstream-client-key</code></td>
+<td><code>LEAFMARK_UPSTREAM_CLIENT_CERT</code> / <code>LEAFMARK_UPSTREAM_CLIENT_KEY</code></td>
+<td>empty</td>
+<td>Client certificate presented to the origin</td>
+</tr>
+</tbody>
+</table>
+<h2 id="console-and-authentication">Console and authentication</h2>
+<p>The admin console and API share a listener. Keep it on a private network.
+For the initial operator account, follow <a href="/docs/getting-started/#first-run-setup">First-run setup</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-admin</code></td>
+<td><code>LEAFMARK_ADMIN_ADDR</code></td>
+<td><code>:8081</code></td>
+<td>Admin console and API listen address</td>
+</tr>
+<tr>
+<td><code>-admin-cert</code> / <code>-admin-key</code></td>
+<td><code>LEAFMARK_ADMIN_CERT</code> / <code>LEAFMARK_ADMIN_KEY</code></td>
+<td>empty</td>
+<td>Admin TLS certificate and key</td>
+</tr>
+<tr>
+<td><code>-admin-secure-cookies</code></td>
+<td><code>LEAFMARK_ADMIN_SECURE_COOKIES</code></td>
+<td><code>true</code></td>
+<td>Mark the session cookie Secure</td>
+</tr>
+<tr>
+<td><code>-admin-user</code> / <code>-admin-password</code></td>
+<td><code>LEAFMARK_ADMIN_USER</code> / <code>LEAFMARK_ADMIN_PASSWORD</code></td>
+<td>empty</td>
+<td>Emergency operator login</td>
+</tr>
+<tr>
+<td><code>-admin-users</code></td>
+<td><code>LEAFMARK_ADMIN_USERS</code></td>
+<td>empty</td>
+<td>Extra users as <code>user:password[:role]</code></td>
+</tr>
+<tr>
+<td><code>-admin-api-token</code></td>
+<td><code>LEAFMARK_ADMIN_API_TOKEN</code></td>
+<td>empty</td>
+<td>Bearer token for automation</td>
+</tr>
+<tr>
+<td><code>-setup-token</code></td>
+<td><code>LEAFMARK_SETUP_TOKEN</code></td>
+<td>empty</td>
+<td>First-run setup token (generated and logged when empty)</td>
+</tr>
+<tr>
+<td><code>-public-url</code></td>
+<td><code>LEAFMARK_PUBLIC_URL</code></td>
+<td>empty</td>
+<td>Absolute admin URL used in email links</td>
+</tr>
+<tr>
+<td><code>-session-ttl</code> / <code>-session-idle</code></td>
+<td><code>LEAFMARK_SESSION_TTL</code> / <code>LEAFMARK_SESSION_IDLE</code></td>
+<td><code>12h</code> / <code>30m</code></td>
+<td>Session lifetime and idle timeout</td>
+</tr>
+<tr>
+<td><code>-alert-webhook</code></td>
+<td><code>LEAFMARK_ALERT_WEBHOOK</code></td>
+<td>empty</td>
+<td>Slack-compatible alert webhook</td>
+</tr>
+<tr>
+<td><code>-trial-ends-at</code></td>
+<td><code>LEAFMARK_TRIAL_ENDS_AT</code></td>
+<td>empty</td>
+<td>Trial expiry in RFC 3339 format. The console becomes read-only after expiry</td>
+</tr>
+<tr>
+<td><code>-upgrade-url</code></td>
+<td><code>LEAFMARK_UPGRADE_URL</code></td>
+<td>empty</td>
+<td>Renewal/upgrade link in the banner</td>
+</tr>
+</tbody>
+</table>
+<h3 id="oidc-single-sign-on">OIDC single sign-on</h3>
+<p>For OpenID Connect (OIDC), use the issuer URL and client details from your
+identity provider. Map its groups to the operator and viewer roles.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-oidc-issuer</code></td>
+<td><code>LEAFMARK_OIDC_ISSUER</code></td>
+<td>empty</td>
+<td>OIDC issuer URL</td>
+</tr>
+<tr>
+<td><code>-oidc-client-id</code></td>
+<td><code>LEAFMARK_OIDC_CLIENT_ID</code></td>
+<td>empty</td>
+<td>OIDC client ID</td>
+</tr>
+<tr>
+<td><code>-oidc-client-secret</code></td>
+<td><code>LEAFMARK_OIDC_CLIENT_SECRET</code></td>
+<td>empty</td>
+<td>OIDC client secret</td>
+</tr>
+<tr>
+<td><code>-oidc-redirect-url</code></td>
+<td><code>LEAFMARK_OIDC_REDIRECT_URL</code></td>
+<td>empty</td>
+<td>OIDC redirect URL</td>
+</tr>
+<tr>
+<td><code>-oidc-scopes</code></td>
+<td><code>LEAFMARK_OIDC_SCOPES</code></td>
+<td><code>openid profile email groups</code></td>
+<td>OIDC scopes</td>
+</tr>
+<tr>
+<td><code>-oidc-role-claim</code></td>
+<td><code>LEAFMARK_OIDC_ROLE_CLAIM</code></td>
+<td><code>groups</code></td>
+<td>Claim containing group memberships</td>
+</tr>
+<tr>
+<td><code>-oidc-operator-groups</code></td>
+<td><code>LEAFMARK_OIDC_OPERATOR_GROUPS</code></td>
+<td>empty</td>
+<td>Groups that grant operator access</td>
+</tr>
+<tr>
+<td><code>-oidc-viewer-groups</code></td>
+<td><code>LEAFMARK_OIDC_VIEWER_GROUPS</code></td>
+<td>empty</td>
+<td>Groups that grant viewer access</td>
+</tr>
+<tr>
+<td><code>-oidc-require-mfa</code></td>
+<td><code>LEAFMARK_OIDC_REQUIRE_MFA</code></td>
+<td><code>true</code></td>
+<td>Require an MFA claim at login</td>
+</tr>
+<tr>
+<td><code>-oidc-mfa-values</code></td>
+<td><code>LEAFMARK_OIDC_MFA_VALUES</code></td>
+<td><code>mfa,webauthn,totp,otp</code></td>
+<td>Accepted MFA claim values</td>
+</tr>
+</tbody>
+</table>
+<h2 id="models">Models</h2>
+<p>Model analysis is off by default. Selecting a provider preset alone does
+not start analysis. See <a href="/docs/models/">Language model configuration</a> for
+provider examples and a description of the data sent to the model.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-llm-url</code></td>
+<td><code>LEAFMARK_LLM_URL</code></td>
+<td>empty</td>
+<td>Base URL of the model API</td>
+</tr>
+<tr>
+<td><code>-llm-provider</code></td>
+<td><code>LEAFMARK_LLM_PROVIDER</code></td>
+<td><code>mistral</code></td>
+<td>Provider preset</td>
+</tr>
+<tr>
+<td><code>-llm-max-tokens</code></td>
+<td><code>LEAFMARK_LLM_MAX_TOKENS</code></td>
+<td><code>0</code></td>
+<td>Maximum reply tokens per model request (<code>0</code> uses <code>4096</code>)</td>
+</tr>
+<tr>
+<td><code>-llm-reasoning-effort</code></td>
+<td><code>LEAFMARK_LLM_REASONING_EFFORT</code></td>
+<td>empty</td>
+<td>Reasoning-effort hint: <code>none</code>, <code>low</code>, <code>medium</code> or <code>high</code></td>
+</tr>
+<tr>
+<td><code>-model</code></td>
+<td><code>LEAFMARK_MODEL</code></td>
+<td><code>mistral-small-latest</code></td>
+<td>Model name</td>
+</tr>
+<tr>
+<td><code>-llm-api-key</code></td>
+<td><code>LEAFMARK_LLM_API_KEY</code></td>
+<td>empty</td>
+<td>API key for the selected provider</td>
+</tr>
+<tr>
+<td><code>-llm-mode</code></td>
+<td><code>LEAFMARK_LLM_MODE</code></td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>manual</code>, <code>auto</code> or <code>autopromote</code></td>
+</tr>
+<tr>
+<td><code>-llm-byok</code></td>
+<td><code>LEAFMARK_LLM_BYOK</code></td>
+<td><code>true</code></td>
+<td>Allow the console to change the provider and key</td>
+</tr>
+<tr>
+<td><code>-llm-quota</code></td>
+<td><code>LEAFMARK_LLM_QUOTA</code></td>
+<td><code>0</code></td>
+<td>Monthly analysis allowance (0 = unlimited)</td>
+</tr>
+<tr>
+<td><code>-no-llm</code></td>
+<td><code>LEAFMARK_NO_LLM</code></td>
+<td><code>false</code></td>
+<td>Disable model features for the lifetime of the process</td>
+</tr>
+<tr>
+<td><code>-auto-promote-observe</code></td>
+<td><code>LEAFMARK_AUTO_PROMOTE_OBSERVE</code></td>
+<td><code>24h</code></td>
+<td>Logging period before automatic enforcement</td>
+</tr>
+</tbody>
+</table>
+<h2 id="email">Email</h2>
+<p>Choose one mail service per instance. Configure an SMTP server or supply
+a Resend API key. Set the sender address with <code>-email-from</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-resend-api-key</code></td>
+<td><code>LEAFMARK_RESEND_API_KEY</code></td>
+<td>empty</td>
+<td>Resend API key</td>
+</tr>
+<tr>
+<td><code>-smtp-host</code></td>
+<td><code>LEAFMARK_SMTP_HOST</code></td>
+<td>empty</td>
+<td>SMTP host (empty = SMTP off)</td>
+</tr>
+<tr>
+<td><code>-smtp-port</code></td>
+<td><code>LEAFMARK_SMTP_PORT</code></td>
+<td><code>587</code></td>
+<td>SMTP port</td>
+</tr>
+<tr>
+<td><code>-smtp-username</code></td>
+<td><code>LEAFMARK_SMTP_USERNAME</code></td>
+<td>empty</td>
+<td>SMTP username</td>
+</tr>
+<tr>
+<td><code>-smtp-password</code></td>
+<td><code>LEAFMARK_SMTP_PASSWORD</code></td>
+<td>empty</td>
+<td>SMTP password</td>
+</tr>
+<tr>
+<td><code>-smtp-tls</code></td>
+<td><code>LEAFMARK_SMTP_TLS</code></td>
+<td><code>starttls</code></td>
+<td><code>starttls</code>, <code>tls</code> or <code>none</code></td>
+</tr>
+<tr>
+<td><code>-email-from</code></td>
+<td><code>LEAFMARK_EMAIL_FROM</code></td>
+<td>empty</td>
+<td>Sender address</td>
+</tr>
+<tr>
+<td><code>-email-reply-to</code></td>
+<td><code>LEAFMARK_EMAIL_REPLY_TO</code></td>
+<td>empty</td>
+<td>Reply-To address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="retention-and-advisor-mode">Retention and Advisor mode</h2>
+<p>Event retention applies to both deployment modes. The age and count limits
+apply independently. See <a href="/docs/data-handling/">Data storage and retention</a>
+for the separate retention periods for baseline and compliance data.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-retention</code></td>
+<td><code>LEAFMARK_RETENTION</code></td>
+<td><code>168h</code></td>
+<td>Maximum event age. Set to <code>0</code> to disable age-based deletion.</td>
+</tr>
+<tr>
+<td><code>-max-events</code></td>
+<td><code>LEAFMARK_MAX_EVENTS</code></td>
+<td><code>10000</code></td>
+<td>Maximum number of stored events</td>
+</tr>
+<tr>
+<td><code>-advisor-input</code></td>
+<td><code>LEAFMARK_ADVISOR_INPUT</code></td>
+<td>empty</td>
+<td>Audit log file to follow in Advisor mode</td>
+</tr>
+<tr>
+<td><code>-advisor-format</code></td>
+<td><code>LEAFMARK_ADVISOR_FORMAT</code></td>
+<td><code>coraza-json</code></td>
+<td><code>coraza-json</code>, <code>modsec-json</code> or <code>modsec-serial</code></td>
+</tr>
+<tr>
+<td><code>-ingest-token</code></td>
+<td><code>LEAFMARK_INGEST_TOKEN</code></td>
+<td>empty</td>
+<td>Bearer token for <code>POST /api/ingest</code>. An empty value disables the endpoint</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stateless-inline-workers-ha-mode">Stateless inline workers (HA mode)</h2>
+<p>Use <code>-role=console</code> on one stateful node and <code>-role=worker</code> on two or more
+stateless proxy replicas to separate live traffic handling from the SQLite
+console. See <a href="/docs/availability/">Availability and recovery</a> and
+<a href="/docs/install-kubernetes/#high-availability-stateless-inline-workers">Kubernetes HA</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Command-line option</th>
+<th>Environment variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-worker-token</code></td>
+<td><code>LEAFMARK_WORKER_TOKEN</code></td>
+<td>empty</td>
+<td>Shared bearer token authenticating workers to <code>/api/worker/config</code> and <code>/api/worker/events</code></td>
+</tr>
+<tr>
+<td><code>-console-url</code></td>
+<td><code>LEAFMARK_CONSOLE_URL</code></td>
+<td>empty</td>
+<td>Central console base URL required by <code>-role=worker</code>, e.g. <code>http://leafmark-admin:8081</code></td>
+</tr>
+<tr>
+<td><code>-worker-id</code></td>
+<td><code>LEAFMARK_WORKER_ID</code></td>
+<td>hostname</td>
+<td>Identifier reported by a worker replica to the console (<code>GET /api/workers</code>)</td>
+</tr>
+<tr>
+<td><code>-worker-sync</code></td>
+<td><code>LEAFMARK_WORKER_SYNC</code></td>
+<td><code>5s</code></td>
+<td>How often a worker polls <code>/api/worker/config</code> for rule and mode updates</td>
+</tr>
+<tr>
+<td><code>-worker-cache</code></td>
+<td><code>LEAFMARK_WORKER_CACHE</code></td>
+<td><code>/tmp/leafmark-worker-bundle.json</code></td>
+<td>Local last-known-good bundle cache used by a worker if the console is unreachable</td>
+</tr>
+<tr>
+<td><code>-worker-ca-cert</code></td>
+<td><code>LEAFMARK_WORKER_CA_CERT</code></td>
+<td><em>(none)</em></td>
+<td>PEM CA certificate file trusted by <code>-role=worker</code> when connecting to an HTTPS console</td>
+</tr>
+<tr>
+<td><code>-worker-insecure-tls</code></td>
+<td><code>LEAFMARK_WORKER_INSECURE_TLS</code></td>
+<td><code>false</code></td>
+<td>Skip TLS certificate verification when a worker connects to an internal self-signed console</td>
+</tr>
+</tbody>
+</table>
+</div>
+      <nav class="docs-prevnext" aria-label="Documentation pages">
+        <a class="prev" href="/docs/security-maintenance/"><span>Previous</span><b>Security maintenance and supported versions</b></a>
+        <a class="next" href="/docs/models/"><span>Next</span><b>Language model configuration</b></a>
+      </nav>
+    </article>
+  </main>
+  
+  <aside class="docs-toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul><li class="lvl2"><a href="#how-leafmark-selects-a-value">How leafmark selects a value</a></li><li class="lvl2"><a href="#instance">Instance</a></li><li class="lvl3"><a href="#licence-environment-variables">Licence environment variables</a></li><li class="lvl2"><a href="#data-plane">Data plane</a></li><li class="lvl2"><a href="#console-and-authentication">Console and authentication</a></li><li class="lvl3"><a href="#oidc-single-sign-on">OIDC single sign-on</a></li><li class="lvl2"><a href="#models">Models</a></li><li class="lvl2"><a href="#email">Email</a></li><li class="lvl2"><a href="#retention-and-advisor-mode">Retention and Advisor mode</a></li><li class="lvl2"><a href="#stateless-inline-workers-ha-mode">Stateless inline workers (HA mode)</a></li></ul>
+  </aside>
+  
+</div>
+
+<footer class="footer docs-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="leafmark.io home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" opacity=".48" d="M6 42V33.5C6 16.5 16.5 6 33.5 6H44C44.6 6 45 6.4 45 7V12.6H43C23.2 12.6 12.6 23.2 12.6 43V45H7C6.4 45 6 44.6 6 44Z"/><path fill="currentColor" d="M19 55V45.5C19 28.5 29.5 19 46.5 19H57C57.6 19 58 19.4 58 20V30.5C58 47.5 47.5 58 30.5 58H22C20.3 58 19 56.7 19 55Z"/>
+        </svg>
+        <span>leafmark<span class="brand-dot">.io</span></span>
+      </a>
+      <p>Documentation for the self-hosted Web Application Firewall.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="/docs/getting-started/">Getting started</a>
+        <a href="/docs/install-compose/">Docker</a>
+        <a href="/docs/install-kubernetes/">Kubernetes</a>
+        <a href="/docs/configuration/">Configuration</a>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a href="/">Home</a>
+        <a href="/status.html">Status</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="mailto:hello@leafmark.io">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+<script src="/docs.js" defer></script>
+</body>
+</html>
